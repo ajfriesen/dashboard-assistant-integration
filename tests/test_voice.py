@@ -50,10 +50,10 @@ WAKE_WORDS = [
 USB_OUTPUT = "alsa_output.usb-Generic_USB_Audio-00.analog-stereo"
 
 
-def with_voice(state: dict[str, Any], **voice: Any) -> dict[str, Any]:
+def with_voice(snapshot: dict[str, Any], **voice: Any) -> dict[str, Any]:
     """The snapshot of a device with the voice assistant app."""
-    state = copy.deepcopy(state)
-    state["voice"] = {
+    snapshot = copy.deepcopy(snapshot)
+    snapshot["voice"] = {
         "on": False,
         "state": "off",
         "wake_word": "okay_nabu",
@@ -61,7 +61,7 @@ def with_voice(state: dict[str, Any], **voice: Any) -> dict[str, Any]:
         "sensitivity": 0.0,
         **voice,
     }
-    return state
+    return snapshot
 
 
 @pytest.fixture
@@ -500,6 +500,7 @@ async def test_echo_cancellation_repair(
             voice_info,
             with_voice(device_state, on=True, state="idle"),
         )
+        await connect(device)
         issue_id = f"echo_cancellation_{entry.entry_id}"
         issue = issues.async_get_issue(DOMAIN, issue_id)
         assert issue is not None
