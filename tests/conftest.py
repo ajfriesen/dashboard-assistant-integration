@@ -9,6 +9,7 @@ Refresh them by re-capturing from a device when the daemon's payload grows.
 from __future__ import annotations
 
 import json
+from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import Any
 
@@ -23,6 +24,8 @@ from custom_components.dashboard_assistant.const import (
     CONF_KIOSK_URL,
     DOMAIN,
 )
+
+from .fake_voice_device import FakeVoiceDevice, make_certificate
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -122,3 +125,16 @@ async def init_integration(
 ) -> MockConfigEntry:
     """A fully set up integration against the captured device payloads."""
     return await setup_device(hass, aioclient_mock, device_info, device_state)
+
+
+@pytest.fixture
+async def voice_device(
+    tmp_path: Path, socket_enabled: None
+) -> AsyncIterator[tuple[FakeVoiceDevice, str]]:
+    """A fake device serving the voice tunnel on 127.0.0.1, and the
+    fingerprint of its certificate."""
+    cert, key, fingerprint = make_certificate(tmp_path)
+    device = FakeVoiceDevice(cert, key, TOKEN)
+    await device.start()
+    yield device, fingerprint
+    await device.stop()
