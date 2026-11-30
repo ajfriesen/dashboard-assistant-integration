@@ -1,1 +1,4 @@
 pytest-homeassistant-custom-component
+# The voice assistant satellite (manifest.json requirements); Home Assistant
+# itself only installs it for its own Wyoming integration.
+wyoming==1.7.2
