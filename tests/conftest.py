@@ -9,12 +9,15 @@ Refresh them by re-capturing from a device when the daemon's payload grows.
 from __future__ import annotations
 
 import json
+from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
 import pytest
 from homeassistant.const import CONF_HOST, CONF_PORT, CONF_TOKEN
 from homeassistant.core import HomeAssistant
+from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.dashboard_assistant.const import (
@@ -23,6 +26,8 @@ from custom_components.dashboard_assistant.const import (
     CONF_KIOSK_URL,
     DOMAIN,
 )
+
+from .fake_voice_device import FakeVoiceDevice, make_certificate
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -45,6 +50,28 @@ DISCOVERY_BASE = f"http://{HOST}:{DISCOVERY_PORT}/api/ha"
 def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
     """Allow loading the custom integration from custom_components/."""
     return
+
+
+@pytest.fixture(autouse=True)
+async def homeassistant_core(hass: HomeAssistant) -> None:
+    """Home Assistant's core integration, always there in a running Home
+    Assistant; the voice assistant's dependencies (conversation, through
+    assist_pipeline) need it."""
+    assert await async_setup_component(hass, "homeassistant", {})
+
+
+@pytest.fixture(autouse=True)
+def tts_cache_dir(tmp_path: Path) -> Any:
+    """Text-to-speech, which the voice assistant sets up, keeps a cache in Home
+    Assistant's config directory; the test one may be read-only (the Nix dev
+    shell's is in the store). Home Assistant core's own tests move it the same
+    way (tests/components/tts/conftest.py)."""
+    cache_dir = tmp_path / "tts_cache"
+    cache_dir.mkdir()
+    with patch(
+        "homeassistant.components.tts._init_tts_cache_dir", return_value=cache_dir
+    ):
+        yield cache_dir
 
 
 def load_fixture_json(name: str) -> dict[str, Any]:
@@ -122,3 +149,16 @@ async def init_integration(
 ) -> MockConfigEntry:
     """A fully set up integration against the captured device payloads."""
     return await setup_device(hass, aioclient_mock, device_info, device_state)
+
+
+@pytest.fixture
+async def voice_device(
+    tmp_path: Path, socket_enabled: None
+) -> AsyncIterator[tuple[FakeVoiceDevice, str]]:
+    """A fake device serving the voice tunnel on 127.0.0.1, and the
+    fingerprint of its certificate."""
+    cert, key, fingerprint = make_certificate(tmp_path)
+    device = FakeVoiceDevice(cert, key, TOKEN)
+    await device.start()
+    yield device, fingerprint
+    await device.stop()

@@ -1,4 +1,4 @@
-"""Dark-mode, button bar, Sendspin player, screen saver and VNC switches."""
+"""Dark-mode, button bar, Sendspin player, voice assistant, screen saver and VNC switches."""
 
 from __future__ import annotations
 
@@ -23,6 +23,8 @@ async def async_setup_entry(
     entities: list[SwitchEntity] = [DarkModeSwitch(coordinator)]
     if coordinator.info.get("has_sendspin") or coordinator.data.get("sendspin"):
         entities.append(SendspinSwitch(coordinator))
+    if "voice" in coordinator.data:
+        entities.append(VoiceSwitch(coordinator))
     # Older OS builds have no screen saver; create nothing rather than a dead switch.
     if "screensaver" in coordinator.data:
         entities.append(ScreensaverSwitch(coordinator))
@@ -109,6 +111,32 @@ class SendspinSwitch(DashboardAssistantEntity, SwitchEntity):
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         snapshot = await self.coordinator.client.async_set_sendspin(False)
+        await self._run_command(snapshot)
+
+
+class VoiceSwitch(DashboardAssistantEntity, SwitchEntity):
+    """ON starts the device's voice assistant: it listens for the wake word,
+    and Home Assistant keeps the voice tunnel open (assist_satellite.py).
+
+    Off by default on the device: a microphone is never on because of a default.
+    """
+
+    _attr_translation_key = "voice"
+    _attr_icon = "mdi:microphone-message"
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "voice")
+
+    @property
+    def is_on(self) -> bool:
+        return bool(self.data["voice"].get("on"))
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        snapshot = await self.coordinator.client.async_set_voice(on=True)
+        await self._run_command(snapshot)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        snapshot = await self.coordinator.client.async_set_voice(on=False)
         await self._run_command(snapshot)
 
 

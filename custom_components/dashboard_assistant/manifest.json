@@ -8,11 +8,17 @@
     "@ajfriesen"
   ],
   "config_flow": true,
+  "dependencies": [
+    "assist_pipeline",
+    "assist_satellite"
+  ],
   "documentation": "https://github.com/ajfriesen/dashboard-assistant-integration",
   "integration_type": "device",
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/ajfriesen/dashboard-assistant-integration/issues",
-  "requirements": [],
+  "requirements": [
+    "wyoming>=1.7.2"
+  ],
   "version": "1.2.3",
   "zeroconf": [
     "_dashboard-assistant._tcp.local."
