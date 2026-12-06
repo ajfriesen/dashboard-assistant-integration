@@ -2,3 +2,14 @@ pytest-homeassistant-custom-component
 # The voice assistant satellite (manifest.json requirements); Home Assistant
 # itself only installs it for its own Wyoming integration.
 wyoming==1.7.2
+# What Home Assistant's Assist components need to load in the voice tests
+# (assist_satellite and the components it depends on). Home Assistant installs
+# them at runtime from the components' manifests; pytest-homeassistant-custom-component
+# does not. Pinned to what those manifests ask for in the Home Assistant release
+# pytest-homeassistant-custom-component brings in (2026.2.3); bump them together.
+ha-ffmpeg==3.2.2
+hassil==3.5.0
+home-assistant-intents==2026.1.28
+mutagen==1.47.0
+pymicro-vad==1.0.1
+pyspeex-noise==1.0.2
