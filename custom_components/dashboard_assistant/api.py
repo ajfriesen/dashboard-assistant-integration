@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
+import hmac
 import json
 import ssl
 from collections.abc import AsyncIterator
 from typing import Any
 
 import aiohttp
+from homeassistant.util.ssl import get_default_no_verify_context
 
 from .const import LOGGER
 
@@ -42,6 +45,27 @@ class DashboardAssistantCertMismatchError(DashboardAssistantError):
     paired with" would read as "the device is offline". The benign cause is a
     factory reset, which regenerates the certificate -- reauth re-pins.
     """
+
+
+class DashboardAssistantNoVoiceError(DashboardAssistantError):
+    """The device has no voice assistant app (HTTP 404 on the voice tunnel)."""
+
+
+class DashboardAssistantTunnelBusyError(DashboardAssistantError):
+    """Another voice tunnel to the device is still open (HTTP 409)."""
+
+
+class DashboardAssistantVoiceOffError(DashboardAssistantError):
+    """The voice assistant is switched off, or its agent is not reachable
+    (HTTP 503 on the voice tunnel)."""
+
+
+_TUNNEL_ERRORS: dict[int, type[DashboardAssistantError]] = {
+    401: DashboardAssistantAuthError,
+    404: DashboardAssistantNoVoiceError,
+    409: DashboardAssistantTunnelBusyError,
+    503: DashboardAssistantVoiceOffError,
+}
 
 
 def pin_for(fingerprint: str) -> aiohttp.Fingerprint:
@@ -312,6 +336,88 @@ class DashboardAssistantClient:
 
     async def async_set_sendspin(self, on: bool) -> dict[str, Any]:
         return await self._request("POST", "/sendspin", {"on": on})
+
+    async def async_set_voice(
+        self,
+        *,
+        on: bool | None = None,
+        wake_word: str | None = None,
+        sensitivity: float | None = None,
+    ) -> dict[str, Any]:
+        """Switch the voice assistant on or off, pick its wake word (an id from
+        the snapshot's ``voice.wake_words``), or set how sensitive the wake word
+        is: added to the model's cutoff, so negative triggers more easily."""
+        payload: dict[str, Any] = {}
+        if on is not None:
+            payload["on"] = on
+        if wake_word is not None:
+            payload["wake_word"] = wake_word
+        if sensitivity is not None:
+            payload["sensitivity"] = sensitivity
+        return await self._request("POST", "/voice", payload)
+
+    async def async_open_voice_tunnel(
+        self, timeout: float = 10
+    ) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
+        """Open the voice tunnel: an HTTP upgrade to Wyoming (ADR 0018).
+
+        A raw connection rather than an aiohttp request, because after the
+        ``101 Switching Protocols`` the socket carries Wyoming events both ways
+        for as long as the voice assistant is on. It is pinned like every other
+        request (see pin_for): the certificate is checked against the stored
+        fingerprint after the handshake and before the token is sent. Returns
+        the streams positioned right after the response headers.
+        """
+        writer: asyncio.StreamWriter | None = None
+        try:
+            async with asyncio.timeout(timeout):
+                reader, writer = await asyncio.open_connection(
+                    self._host, self._port, ssl=get_default_no_verify_context()
+                )
+                ssl_object = writer.get_extra_info("ssl_object")
+                der = ssl_object.getpeercert(binary_form=True) if ssl_object else None
+                got = hashlib.sha256(der or b"").digest()
+                if not hmac.compare_digest(got, self._ssl.fingerprint):
+                    raise DashboardAssistantCertMismatchError(
+                        f"expected certificate {self._ssl.fingerprint.hex()}, "
+                        f"got {got.hex()}"
+                    )
+                host = f"[{self._host}]" if ":" in self._host else self._host
+                writer.write(
+                    (
+                        "GET /api/ha/voice HTTP/1.1\r\n"
+                        f"Host: {host}:{self._port}\r\n"
+                        f"Authorization: {self._headers['Authorization']}\r\n"
+                        "Connection: Upgrade\r\n"
+                        "Upgrade: wyoming\r\n"
+                        "\r\n"
+                    ).encode()
+                )
+                await writer.drain()
+                head = (await reader.readuntil(b"\r\n\r\n")).decode("latin-1")
+        except DashboardAssistantError:
+            if writer is not None:
+                writer.close()
+            raise
+        except (OSError, TimeoutError, asyncio.IncompleteReadError) as err:
+            if writer is not None:
+                writer.close()
+            raise DashboardAssistantConnectionError(
+                str(err) or type(err).__name__
+            ) from err
+
+        status_line, *header_lines = head.split("\r\n")
+        parts = status_line.split(" ", 2)
+        status = int(parts[1]) if len(parts) > 1 and parts[1].isdigit() else 0
+        headers = {
+            name.strip().lower(): value.strip().lower()
+            for name, _, value in (line.partition(":") for line in header_lines)
+        }
+        if status == 101 and headers.get("upgrade") == "wyoming":
+            return reader, writer
+        writer.close()
+        error = _TUNNEL_ERRORS.get(status, DashboardAssistantError)
+        raise error(f"voice tunnel: {status_line}")
 
     async def async_set_vnc(
         self, *, on: bool | None = None, timeout: int | None = None

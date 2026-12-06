@@ -101,5 +101,42 @@
     "charge_rejected": {
       "message": "The device refused this charge threshold. Charging has to start below where it stops, so set Charge stop first when raising both. ({reason})"
     }
+  },
+  "entity": {
+    "select": {
+      "pipeline": {
+        "name": "Assistant",
+        "state": {
+          "preferred": "Preferred"
+        }
+      },
+      "vad_sensitivity": {
+        "name": "Finished speaking detection",
+        "state": {
+          "aggressive": "Aggressive",
+          "default": "Default",
+          "relaxed": "Relaxed"
+        }
+      },
+      "wake_word_sensitivity": {
+        "name": "Wake word sensitivity",
+        "state": {
+          "slightly_sensitive": "Slightly sensitive",
+          "moderately_sensitive": "Moderately sensitive",
+          "very_sensitive": "Very sensitive"
+        }
+      }
+    },
+    "switch": {
+      "voice": {
+        "name": "Voice assistant"
+      }
+    }
+  },
+  "issues": {
+    "echo_cancellation": {
+      "title": "{name}: play sound through the microphone board",
+      "description": "The voice assistant on {name} is on, but its audio output and its audio input are different sound cards. The microphone board can only cancel the echo of what it plays itself, so replies and music from another output are heard by the microphone: requests are misunderstood, and a reply can wake the voice assistant again. Set the device's Audio output to the same board as its Audio input."
+    }
   }
 }

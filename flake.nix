@@ -38,6 +38,9 @@
               hassPython.pytest
               hassPython.homeassistant
               hassPython.pytest-homeassistant-custom-component
+              # The voice assistant's satellite speaks Wyoming (manifest.json);
+              # Home Assistant only installs it for its own Wyoming integration.
+              hassPython.wyoming
             ])
           )
         ];

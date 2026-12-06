@@ -1,14 +1,20 @@
-"""Page, display-rotation, audio output and input, screen saver, and OS version selectors."""
+"""Page, display-rotation, audio output and input, voice assistant, screen saver,
+and OS version selectors."""
 
 from __future__ import annotations
 
 from typing import Any
 
+from homeassistant.components.assist_pipeline import (
+    AssistPipelineSelect,
+    VadSensitivitySelect,
+)
 from homeassistant.components.select import SelectEntity
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
+from .const import DOMAIN
 from .coordinator import DashboardAssistantConfigEntry
 from .entity import DashboardAssistantEntity
 
@@ -31,6 +37,12 @@ async def async_setup_entry(
         entities += [
             AudioSelect(coordinator, "output", "Audio output", "mdi:speaker"),
             AudioSelect(coordinator, "input", "Audio input", "mdi:microphone"),
+        ]
+    if "voice" in coordinator.data:
+        entities += [
+            VoicePipelineSelect(hass, coordinator),
+            VoiceVadSensitivitySelect(hass, coordinator),
+            WakeWordSensitivitySelect(coordinator),
         ]
     # The version picker only makes sense where the image can apply switches,
     # matching how the update entity gates its Install button. .get chain: a
@@ -137,6 +149,60 @@ class AudioSelect(DashboardAssistantEntity, SelectEntity):
     async def async_select_option(self, option: str) -> None:
         name = next(n for n, label in self._labels().items() if label == option)
         snapshot = await self.coordinator.client.async_set_audio(**{self._side: name})
+        await self._run_command(snapshot)
+
+
+class VoicePipelineSelect(DashboardAssistantEntity, AssistPipelineSelect):
+    """Which Assist pipeline the voice assistant uses, as on Home Assistant's
+    own Wyoming and ESPHome satellites. Kept by Home Assistant, not the device;
+    the satellite finds it by its unique id (assist_satellite.py)."""
+
+    def __init__(self, hass: HomeAssistant, coordinator) -> None:
+        DashboardAssistantEntity.__init__(self, coordinator, "pipeline")
+        AssistPipelineSelect.__init__(self, hass, DOMAIN, coordinator.node_id)
+
+
+class VoiceVadSensitivitySelect(DashboardAssistantEntity, VadSensitivitySelect):
+    """How long a pause ends the request, as on Home Assistant's own satellites."""
+
+    def __init__(self, hass: HomeAssistant, coordinator) -> None:
+        DashboardAssistantEntity.__init__(self, coordinator, "vad_sensitivity")
+        VadSensitivitySelect.__init__(self, hass, coordinator.node_id)
+
+
+# Added to the wake word model's own probability cutoff: below zero it triggers
+# more easily, and more often by mistake. "Slightly" is the model as trained.
+WAKE_WORD_SENSITIVITIES = {
+    "slightly_sensitive": 0.0,
+    "moderately_sensitive": -0.05,
+    "very_sensitive": -0.10,
+}
+
+
+class WakeWordSensitivitySelect(DashboardAssistantEntity, SelectEntity):
+    """How readily the wake word triggers on the device."""
+
+    _attr_translation_key = "wake_word_sensitivity"
+    _attr_icon = "mdi:account-voice"
+    _attr_entity_category = EntityCategory.CONFIG
+    _attr_options = list(WAKE_WORD_SENSITIVITIES)
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "wake_word_sensitivity")
+
+    @property
+    def current_option(self) -> str | None:
+        # The device takes any value in its range; show the nearest option.
+        value = float(self.data["voice"].get("sensitivity") or 0)
+        return min(
+            WAKE_WORD_SENSITIVITIES,
+            key=lambda option: abs(WAKE_WORD_SENSITIVITIES[option] - value),
+        )
+
+    async def async_select_option(self, option: str) -> None:
+        snapshot = await self.coordinator.client.async_set_voice(
+            sensitivity=WAKE_WORD_SENSITIVITIES[option]
+        )
         await self._run_command(snapshot)
 
 

@@ -14,6 +14,7 @@ from homeassistant.const import (
 )
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryError, ConfigEntryNotReady
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import (
@@ -26,6 +27,7 @@ from .const import (
     CONF_CERT_FINGERPRINT,
     CONF_KIOSK_USER_ID,
     CONF_LEGACY_HOME,
+    DOMAIN,
     HA_DEFAULT_PAGE,
     LOGGER,
 )
@@ -43,6 +45,7 @@ from .provision import (
 )
 
 PLATFORMS: list[Platform] = [
+    Platform.ASSIST_SATELLITE,
     Platform.BINARY_SENSOR,
     Platform.BUTTON,
     Platform.IMAGE,
@@ -129,6 +132,33 @@ async def async_setup_entry(
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
+    # The voice assistant's echo cancellation happens on the microphone board,
+    # so it only works when replies and music play through that same board.
+    issue_id = f"echo_cancellation_{entry.entry_id}"
+
+    @callback
+    def _check_echo_cancellation() -> None:
+        audio = (coordinator.data or {}).get("audio") or {}
+        output = (audio.get("output") or {}).get("current") or ""
+        microphone = (audio.get("input") or {}).get("current") or ""
+        voice_on = ((coordinator.data or {}).get("voice") or {}).get("on")
+        if voice_on and output and microphone and _card(output) != _card(microphone):
+            ir.async_create_issue(
+                hass,
+                DOMAIN,
+                issue_id,
+                is_fixable=False,
+                severity=ir.IssueSeverity.WARNING,
+                translation_key="echo_cancellation",
+                translation_placeholders={"name": entry.title},
+            )
+        else:
+            ir.async_delete_issue(hass, DOMAIN, issue_id)
+
+    _check_echo_cancellation()
+    entry.async_on_unload(coordinator.async_add_listener(_check_echo_cancellation))
+    entry.async_on_unload(lambda: ir.async_delete_issue(hass, DOMAIN, issue_id))
+
     # Self-healing kiosk-login provisioning: create a dedicated HA user + token
     # and push it to the device so its browser signs in without anyone typing
     # credentials on the kiosk. Provisioning needs the device reachable, and every
@@ -204,6 +234,16 @@ async def async_setup_entry(
     await async_ensure_kiosk_username(hass, entry, info)
 
     return True
+
+
+def _card(node: str) -> str:
+    """The sound card of a PipeWire node: its name without the alsa_output. or
+    alsa_input. prefix and the profile after the last dot, so the output
+    alsa_output.usb-Seeed_reSpeaker-00.analog-stereo and the input
+    alsa_input.usb-Seeed_reSpeaker-00.multichannel-input are the same card."""
+    for prefix in ("alsa_output.", "alsa_input."):
+        node = node.removeprefix(prefix)
+    return node.rsplit(".", 1)[0]
 
 
 async def async_unload_entry(
