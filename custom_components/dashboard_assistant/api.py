@@ -382,6 +382,28 @@ class DashboardAssistantClient:
         """
         return await self._request("POST", "/license", {"key": key}, timeout=45)
 
+    async def async_immich_albums(self, url: str, api_key: str) -> list[dict[str, Any]]:
+        """The albums an Immich API key can read, asked by the device, which
+        talks to Immich itself. A key or server Immich refuses is a 400 with
+        the reason."""
+        data = await self._request(
+            "POST", "/immich/albums", {"url": url, "api_key": api_key}, timeout=45
+        )
+        return list(data.get("albums") or [])
+
+    async def async_set_immich(
+        self, url: str, api_key: str, album: str
+    ) -> dict[str, Any]:
+        """Set the Immich screen saver's server, key and album (empty: the whole
+        library); an empty url removes them. The device checks them with Immich
+        first, hence the longer timeout."""
+        return await self._request(
+            "POST",
+            "/immich",
+            {"url": url, "api_key": api_key, "album": album},
+            timeout=45,
+        )
+
     async def async_open_voice_tunnel(
         self, timeout: float = 10
     ) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:

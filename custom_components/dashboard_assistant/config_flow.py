@@ -49,7 +49,11 @@ from .api import (
 )
 from .const import (
     CONF_CERT_FINGERPRINT,
+    CONF_IMMICH_ALBUM,
+    CONF_IMMICH_API_KEY,
+    CONF_IMMICH_URL,
     CONF_LICENSE_KEY,
+    CONF_REMOVE_IMMICH,
     CONF_REMOVE_LICENSE,
     CONF_LOCALE,
     CONF_PAGES,
@@ -284,6 +288,8 @@ class DashboardAssistantOptionsFlow(OptionsFlow):
             menu.append("region")
         if isinstance(data.get("license"), dict):
             menu.append("license")
+        if isinstance(data.get("immich"), dict):
+            menu.append("immich")
         if menu == ["pages"]:
             return await self.async_step_pages()
         return self.async_show_menu(step_id="init", menu_options=menu)
@@ -498,10 +504,138 @@ class DashboardAssistantOptionsFlow(OptionsFlow):
             description_placeholders=placeholders,
         )
 
+    async def async_step_immich(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """The Immich screen saver's server and API key.
+
+        The device talks to Immich itself and keeps the key, so the key field
+        starts empty. Next is the album, from the albums the device found with
+        this key; removing the settings is its own checkbox.
+        """
+        entry = self.config_entry
+        if entry.state is not ConfigEntryState.LOADED:
+            return self.async_abort(reason="device_unavailable")
+        coordinator = entry.runtime_data
+        immich = coordinator.data.get("immich")
+        if not isinstance(immich, dict):
+            return self.async_abort(reason="immich_unavailable")
+        if not immich.get("licensed"):
+            return self.async_abort(
+                reason="immich_needs_license",
+                description_placeholders={"sponsor_url": SPONSOR_URL},
+            )
+
+        errors: dict[str, str] = {}
+        placeholders = {"current": _immich_summary(immich), "reason": ""}
+        url = str(immich.get("url") or "")
+        if user_input is not None:
+            url = user_input.get(CONF_IMMICH_URL, "").strip().rstrip("/")
+            key = "".join(user_input.get(CONF_IMMICH_API_KEY, "").split())
+            try:
+                if user_input.get(CONF_REMOVE_IMMICH):
+                    snapshot = await coordinator.client.async_set_immich("", "", "")
+                    coordinator.apply_snapshot(snapshot)
+                    return self.async_create_entry(data={})
+                albums = await coordinator.client.async_immich_albums(url, key)
+            except DashboardAssistantRejectedError as err:
+                errors[CONF_IMMICH_API_KEY] = "immich_rejected"
+                placeholders["reason"] = err.reason
+            except DashboardAssistantError:
+                errors["base"] = "cannot_connect"
+            else:
+                self._immich = {"url": url, "api_key": key, "albums": albums}
+                return await self.async_step_immich_album()
+
+        return self.async_show_form(
+            step_id="immich",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_IMMICH_URL, default=url): TextSelector(
+                        TextSelectorConfig(type=TextSelectorType.URL)
+                    ),
+                    vol.Optional(CONF_IMMICH_API_KEY, default=""): TextSelector(
+                        TextSelectorConfig(type=TextSelectorType.PASSWORD)
+                    ),
+                    vol.Optional(CONF_REMOVE_IMMICH, default=False): BooleanSelector(),
+                }
+            ),
+            errors=errors,
+            description_placeholders=placeholders,
+        )
+
+    async def async_step_immich_album(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Which photos: one album, or the whole library."""
+        coordinator = self.config_entry.runtime_data
+        chosen = self._immich
+        errors: dict[str, str] = {}
+        placeholders = {"reason": ""}
+        if user_input is not None:
+            try:
+                snapshot = await coordinator.client.async_set_immich(
+                    chosen["url"], chosen["api_key"], _immich_album(user_input)
+                )
+            except DashboardAssistantRejectedError as err:
+                errors["base"] = "immich_rejected"
+                placeholders["reason"] = err.reason
+            except DashboardAssistantError:
+                errors["base"] = "cannot_connect"
+            else:
+                coordinator.apply_snapshot(snapshot)
+                return self.async_create_entry(data={})
+
+        current = str((coordinator.data.get("immich") or {}).get("album") or ALL_PHOTOS)
+        options = [{"value": ALL_PHOTOS, "label": "All photos"}] + [
+            {"value": str(a["id"]), "label": f"{a['name']} ({a.get('photos', 0)})"}
+            for a in chosen["albums"]
+        ]
+        if current not in [o["value"] for o in options]:
+            current = ALL_PHOTOS
+        return self.async_show_form(
+            step_id="immich_album",
+            data_schema=vol.Schema(
+                {
+                    vol.Optional(CONF_IMMICH_ALBUM, default=current): SelectSelector(
+                        SelectSelectorConfig(
+                            options=options,
+                            mode=SelectSelectorMode.DROPDOWN,
+                            translation_key="immich_album",
+                        )
+                    ),
+                }
+            ),
+            errors=errors,
+            description_placeholders=placeholders,
+        )
+
 
 # Where a license is bought; a placeholder, since hassfest refuses URLs in
 # strings.json.
 SPONSOR_URL = "https://dashboardassistant.org/sponsor/"
+
+
+# The album choice for the whole library: Immich album ids are UUIDs, so this
+# never names one, and it is a key the selector can translate.
+ALL_PHOTOS = "all_photos"
+
+
+def _immich_album(user_input: dict[str, Any]) -> str:
+    album = str(user_input.get(CONF_IMMICH_ALBUM) or "")
+    return "" if album == ALL_PHOTOS else album
+
+
+def _immich_summary(immich: dict[str, Any]) -> str:
+    """What the form says about the device's Immich settings: never the key."""
+    if not immich.get("configured"):
+        return "none"
+    album = immich.get("album_name")
+    return (
+        f"{immich.get('url')}, album {album}"
+        if album
+        else f"{immich.get('url')}, all photos"
+    )
 
 
 def _license_summary(license: dict[str, Any]) -> str:
