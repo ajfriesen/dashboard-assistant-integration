@@ -8,6 +8,15 @@ commit messages rather than editing released sections by hand.
 `0.1.0` is the documented starting point; automated releases begin with the next
 version.
 
+## [1.3.0](https://github.com/ajfriesen/dashboard-assistant-integration/compare/v1.2.3...v1.3.0) (2026-12-08)
+
+
+### Features
+
+* enter the license key under Configure, and a License sensor ([#50](https://github.com/ajfriesen/dashboard-assistant-integration/issues/50)) ([44bfa6c](https://github.com/ajfriesen/dashboard-assistant-integration/commit/44bfa6c96a461773acbbdd2ef236caa520db9ffc))
+* German translation ([#51](https://github.com/ajfriesen/dashboard-assistant-integration/issues/51)) ([2383552](https://github.com/ajfriesen/dashboard-assistant-integration/commit/23835525c9ef03a86e57b2bc75cd05c415d7a16e))
+* **voice:** the device as an Assist satellite over the voice tunnel ([#48](https://github.com/ajfriesen/dashboard-assistant-integration/issues/48)) ([154fe2f](https://github.com/ajfriesen/dashboard-assistant-integration/commit/154fe2f7657a33c178bfef7d7962ff6ceaad5241))
+
 ## [1.2.3](https://github.com/ajfriesen/dashboard-assistant-integration/compare/v1.2.2...v1.2.3) (2026-11-27)
 
 
