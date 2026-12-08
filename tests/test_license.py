@@ -112,6 +112,10 @@ async def test_the_form_says_when_there_is_no_key(
     result = await _open_license(hass, entry)
 
     assert result["description_placeholders"]["current"] == "none"
+    # hassfest refuses URLs in strings.json: the link is a placeholder.
+    assert result["description_placeholders"]["sponsor_url"] == (
+        "https://dashboardassistant.org/sponsor/"
+    )
 
 
 async def test_entering_a_key_sends_it_to_the_device(

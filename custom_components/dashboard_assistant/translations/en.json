@@ -65,7 +65,7 @@
       },
       "license": {
         "title": "License",
-        "description": "A license keeps Dashboard Assistant maintained and developed, and unlocks the supporter features on this device, like the voice assistant. Get one at https://dashboardassistant.org/sponsor/; the key comes by email.\n\nThis device's license: {current}.",
+        "description": "A license keeps Dashboard Assistant maintained and developed, and unlocks the supporter features on this device, like the voice assistant. Get one at {sponsor_url}; the key comes by email.\n\nThis device's license: {current}.",
         "data": {
           "license_key": "License key",
           "remove_license": "Remove the license key from this device"

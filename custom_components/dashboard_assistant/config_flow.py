@@ -458,7 +458,11 @@ class DashboardAssistantOptionsFlow(OptionsFlow):
             return self.async_abort(reason="license_unavailable")
 
         errors: dict[str, str] = {}
-        placeholders = {"current": _license_summary(license), "reason": ""}
+        placeholders = {
+            "current": _license_summary(license),
+            "reason": "",
+            "sponsor_url": SPONSOR_URL,
+        }
         if user_input is not None:
             key = "".join(user_input.get(CONF_LICENSE_KEY, "").split())
             if user_input.get(CONF_REMOVE_LICENSE):
@@ -493,6 +497,11 @@ class DashboardAssistantOptionsFlow(OptionsFlow):
             errors=errors,
             description_placeholders=placeholders,
         )
+
+
+# Where a license is bought; a placeholder, since hassfest refuses URLs in
+# strings.json.
+SPONSOR_URL = "https://dashboardassistant.org/sponsor/"
 
 
 def _license_summary(license: dict[str, Any]) -> str:
