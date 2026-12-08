@@ -75,3 +75,9 @@ CONF_PAGES = "pages"
 # The license form (options flow): the key to send, and removing the one set.
 CONF_LICENSE_KEY = "license_key"
 CONF_REMOVE_LICENSE = "remove_license"
+# Configure → Immich: the Immich server, its API key, the album (empty: the
+# whole library), and the checkbox that removes them from the device.
+CONF_IMMICH_URL = "url"
+CONF_IMMICH_API_KEY = "api_key"
+CONF_IMMICH_ALBUM = "album"
+CONF_REMOVE_IMMICH = "remove_immich"

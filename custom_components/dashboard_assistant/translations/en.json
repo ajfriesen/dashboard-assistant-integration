@@ -38,7 +38,8 @@
         "menu_options": {
           "pages": "Pages",
           "region": "Time zone and language",
-          "license": "License"
+          "license": "License",
+          "immich": "Immich screen saver"
         }
       },
       "pages": {
@@ -74,6 +75,30 @@
           "license_key": "The key from your purchase email. The device checks it with the license server right away. Leave it empty to keep the license the device has.",
           "remove_license": "Frees nothing at the license server: to move a license to another device, email the support address."
         }
+      },
+      "immich": {
+        "title": "Immich screen saver",
+        "description": "Photos from your Immich server as the screen saver. The device fetches them itself with an API key from Immich (Account settings → API keys); it needs the permissions album.read, asset.read and asset.view.\n\nThis device's Immich: {current}.",
+        "data": {
+          "url": "Immich address",
+          "api_key": "API key",
+          "remove_immich": "Remove Immich from this device"
+        },
+        "data_description": {
+          "url": "The address the device reaches Immich at, for example http://192.168.1.20:2283.",
+          "api_key": "The device keeps the key and never shows it. Enter it again to change the album.",
+          "remove_immich": "The device forgets the address and the key."
+        }
+      },
+      "immich_album": {
+        "title": "Which photos",
+        "description": "Show photos from one album, or from the whole library.",
+        "data": {
+          "album": "Album"
+        },
+        "data_description": {
+          "album": "Pick a shared album to choose what goes on the wall."
+        }
       }
     },
     "error": {
@@ -84,12 +109,15 @@
       "cannot_connect": "Could not reach the device. Check it is on and try again.",
       "region_rejected": "The device does not support this time zone or language. Pick another.",
       "license_rejected": "The license server refused this key: {reason}",
-      "license_server_unreachable": "The device could not reach the license server. Check its internet connection and try again."
+      "license_server_unreachable": "The device could not reach the license server. Check its internet connection and try again.",
+      "immich_rejected": "Immich refused: {reason}"
     },
     "abort": {
       "device_unavailable": "The device is not connected, so its settings cannot be shown. Try again once it is back online.",
       "region_unavailable": "The device no longer reports a time zone and language, so they cannot be changed. Its OS may have been rolled back to an older version.",
-      "license_unavailable": "The device no longer reports a license. Its OS may have been rolled back to an older version."
+      "license_unavailable": "The device no longer reports a license. Its OS may have been rolled back to an older version.",
+      "immich_needs_license": "The Immich screen saver needs a license for this device. Get one at {sponsor_url} and enter the key under Configure → License.",
+      "immich_unavailable": "The device no longer reports an Immich screen saver. Its OS may have been rolled back to an older version."
     }
   },
   "selector": {
@@ -107,6 +135,11 @@
           "name": "Website",
           "description": "Any website, starting with http:// or https://. Fill in this or Home Assistant page, not both."
         }
+      }
+    },
+    "immich_album": {
+      "options": {
+        "all_photos": "All photos"
       }
     }
   },
@@ -206,7 +239,12 @@
         "name": "Rotation"
       },
       "screen_saver_style": {
-        "name": "Screen saver style"
+        "name": "Screen saver style",
+        "state": {
+          "clock": "Clock",
+          "logo": "Logo",
+          "immich": "Immich photos"
+        }
       },
       "target_version": {
         "name": "Target version"

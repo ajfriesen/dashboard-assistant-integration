@@ -38,7 +38,8 @@
         "menu_options": {
           "pages": "Seiten",
           "region": "Zeitzone und Sprache",
-          "license": "Lizenz"
+          "license": "Lizenz",
+          "immich": "Immich-Bildschirmschoner"
         }
       },
       "pages": {
@@ -74,6 +75,30 @@
           "license_key": "Der Schlüssel aus deiner Kauf-E-Mail. Das Gerät prüft ihn sofort beim Lizenzserver. Lass das Feld leer, um die Lizenz des Geräts zu behalten.",
           "remove_license": "Gibt beim Lizenzserver nichts frei: Um eine Lizenz auf ein anderes Gerät zu übertragen, schreib an die Support-Adresse."
         }
+      },
+      "immich": {
+        "title": "Immich-Bildschirmschoner",
+        "description": "Fotos von deinem Immich-Server als Bildschirmschoner. Das Gerät holt sie selbst, mit einem API-Schlüssel aus Immich (Kontoeinstellungen → API-Schlüssel); er braucht die Berechtigungen album.read, asset.read und asset.view.\n\nImmich auf diesem Gerät: {current}.",
+        "data": {
+          "url": "Immich-Adresse",
+          "api_key": "API-Schlüssel",
+          "remove_immich": "Immich von diesem Gerät entfernen"
+        },
+        "data_description": {
+          "url": "Die Adresse, unter der das Gerät Immich erreicht, zum Beispiel http://192.168.1.20:2283.",
+          "api_key": "Das Gerät behält den Schlüssel und zeigt ihn nie. Gib ihn erneut ein, um das Album zu ändern.",
+          "remove_immich": "Das Gerät vergisst die Adresse und den Schlüssel."
+        }
+      },
+      "immich_album": {
+        "title": "Welche Fotos",
+        "description": "Zeige Fotos aus einem Album oder aus der ganzen Bibliothek.",
+        "data": {
+          "album": "Album"
+        },
+        "data_description": {
+          "album": "Mit einem geteilten Album bestimmst du, was an der Wand erscheint."
+        }
       }
     },
     "error": {
@@ -84,12 +109,15 @@
       "cannot_connect": "Das Gerät war nicht erreichbar. Prüf, ob es eingeschaltet ist, und versuch es noch einmal.",
       "region_rejected": "Das Gerät unterstützt diese Zeitzone oder Sprache nicht. Wähl eine andere.",
       "license_rejected": "Der Lizenzserver hat diesen Schlüssel abgelehnt: {reason}",
-      "license_server_unreachable": "Das Gerät hat den Lizenzserver nicht erreicht. Prüf seine Internetverbindung und versuch es noch einmal."
+      "license_server_unreachable": "Das Gerät hat den Lizenzserver nicht erreicht. Prüf seine Internetverbindung und versuch es noch einmal.",
+      "immich_rejected": "Immich hat abgelehnt: {reason}"
     },
     "abort": {
       "device_unavailable": "Das Gerät ist nicht verbunden, daher lassen sich seine Einstellungen nicht anzeigen. Versuch es noch einmal, sobald es wieder online ist.",
       "region_unavailable": "Das Gerät meldet keine Zeitzone und Sprache mehr, daher lassen sie sich nicht ändern. Vielleicht wurde sein Betriebssystem auf eine ältere Version zurückgesetzt.",
-      "license_unavailable": "Das Gerät meldet keine Lizenz mehr. Vielleicht wurde sein Betriebssystem auf eine ältere Version zurückgesetzt."
+      "license_unavailable": "Das Gerät meldet keine Lizenz mehr. Vielleicht wurde sein Betriebssystem auf eine ältere Version zurückgesetzt.",
+      "immich_needs_license": "Der Immich-Bildschirmschoner braucht eine Lizenz für dieses Gerät. Hol dir eine unter {sponsor_url} und gib den Schlüssel unter Konfigurieren → Lizenz ein.",
+      "immich_unavailable": "Das Gerät meldet keinen Immich-Bildschirmschoner mehr. Vielleicht wurde sein Betriebssystem auf eine ältere Version zurückgesetzt."
     }
   },
   "selector": {
@@ -107,6 +135,11 @@
           "name": "Website",
           "description": "Eine beliebige Website, beginnend mit http:// oder https://. Füll dieses Feld oder Home-Assistant-Seite aus, nicht beide."
         }
+      }
+    },
+    "immich_album": {
+      "options": {
+        "all_photos": "Alle Fotos"
       }
     }
   },
@@ -206,7 +239,12 @@
         "name": "Drehung"
       },
       "screen_saver_style": {
-        "name": "Bildschirmschoner-Stil"
+        "name": "Bildschirmschoner-Stil",
+        "state": {
+          "clock": "Uhr",
+          "logo": "Logo",
+          "immich": "Immich-Fotos"
+        }
       },
       "target_version": {
         "name": "Zielversion"
