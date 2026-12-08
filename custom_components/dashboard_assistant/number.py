@@ -46,7 +46,7 @@ async def async_setup_entry(
 class ZoomNumber(DashboardAssistantEntity, NumberEntity):
     """Absolute browser zoom (25..400 %, in 5 % steps)."""
 
-    _attr_name = "Zoom"
+    _attr_translation_key = "zoom"
     _attr_icon = "mdi:magnify-plus"
     _attr_native_min_value = 25
     _attr_native_max_value = 400
@@ -72,7 +72,7 @@ class ScreensaverTimeoutNumber(DashboardAssistantEntity, NumberEntity):
     The ceiling mirrors screensaverMaxTimeout in daemon/screensaver.go.
     """
 
-    _attr_name = "Screen saver timeout"
+    _attr_translation_key = "screen_saver_timeout"
     _attr_icon = "mdi:timer-outline"
     _attr_native_min_value = 0
     _attr_native_max_value = 240
@@ -103,7 +103,7 @@ class ScreensaverBrightnessNumber(DashboardAssistantEntity, NumberEntity):
     Display light's brightness when it ends.
     """
 
-    _attr_name = "Screen saver brightness"
+    _attr_translation_key = "screen_saver_brightness"
     _attr_icon = "mdi:brightness-4"
     _attr_native_min_value = 0
     _attr_native_max_value = 100
@@ -133,7 +133,7 @@ class VncTimeoutNumber(DashboardAssistantEntity, NumberEntity):
     daemon/vnc.go.
     """
 
-    _attr_name = "VNC timeout"
+    _attr_translation_key = "vnc_timeout"
     _attr_icon = "mdi:timer-lock-outline"
     _attr_native_min_value = 0
     _attr_native_max_value = 240
@@ -165,7 +165,7 @@ class ChargeThresholdNumber(DashboardAssistantEntity, NumberEntity):
     below the stop.
     """
 
-    KEYS = {"charge_start": "Charge start", "charge_end": "Charge stop"}
+    KEYS = ("charge_start", "charge_end")
 
     _attr_icon = "mdi:battery-charging-80"
     _attr_native_min_value = 0
@@ -178,7 +178,7 @@ class ChargeThresholdNumber(DashboardAssistantEntity, NumberEntity):
     def __init__(self, coordinator, key: str) -> None:
         super().__init__(coordinator, key.replace("charge_end", "charge_stop"))
         self._key = key
-        self._attr_name = self.KEYS[key]
+        self._attr_translation_key = key.replace("charge_end", "charge_stop")
 
     @property
     def native_value(self) -> float | None:

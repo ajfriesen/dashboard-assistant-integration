@@ -26,7 +26,7 @@ async def async_setup_entry(
 class ScreenshotImage(DashboardAssistantEntity, ImageEntity):
     """The latest captured screenshot (refreshed by the Take screenshot button)."""
 
-    _attr_name = "Screenshot"
+    _attr_translation_key = "screenshot"
     _attr_icon = "mdi:monitor-screenshot"
     _attr_content_type = "image/jpeg"
 

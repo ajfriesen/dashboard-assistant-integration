@@ -35,8 +35,8 @@ async def async_setup_entry(
     # No audio stack, or an OS build from before the selects: create nothing.
     if "audio" in coordinator.data:
         entities += [
-            AudioSelect(coordinator, "output", "Audio output", "mdi:speaker"),
-            AudioSelect(coordinator, "input", "Audio input", "mdi:microphone"),
+            AudioSelect(coordinator, "output", "mdi:speaker"),
+            AudioSelect(coordinator, "input", "mdi:microphone"),
         ]
     if "voice" in coordinator.data:
         entities += [
@@ -55,7 +55,7 @@ async def async_setup_entry(
 class PageSelect(DashboardAssistantEntity, SelectEntity):
     """Jump the kiosk to one of the configured pages."""
 
-    _attr_name = "Page"
+    _attr_translation_key = "page"
     _attr_icon = "mdi:web"
 
     def __init__(self, coordinator) -> None:
@@ -82,7 +82,7 @@ class RotationSelect(DashboardAssistantEntity, SelectEntity):
     dropdown and strip it back to an int when a choice is picked.
     """
 
-    _attr_name = "Rotation"
+    _attr_translation_key = "rotation"
     _attr_icon = "mdi:screen-rotation"
 
     def __init__(self, coordinator) -> None:
@@ -114,10 +114,10 @@ class AudioSelect(DashboardAssistantEntity, SelectEntity):
 
     _attr_entity_category = EntityCategory.CONFIG
 
-    def __init__(self, coordinator, side: str, name: str, icon: str) -> None:
+    def __init__(self, coordinator, side: str, icon: str) -> None:
         super().__init__(coordinator, f"audio_{side}")
         self._side = side
-        self._attr_name = name
+        self._attr_translation_key = f"audio_{side}"
         self._attr_icon = icon
 
     def _labels(self) -> dict[str, str]:
@@ -211,7 +211,7 @@ class ScreensaverSelect(DashboardAssistantEntity, SelectEntity):
     (daemon/web/screensavers/), so new ones appear without an integration change.
     Picking one while a saver is showing swaps it in straight away."""
 
-    _attr_name = "Screen saver style"
+    _attr_translation_key = "screen_saver_style"
     _attr_icon = "mdi:monitor-star"
     _attr_entity_category = EntityCategory.CONFIG
 
@@ -250,7 +250,7 @@ class TargetVersionSelect(DashboardAssistantEntity, SelectEntity):
     chosen tag either way (a bad image is caught by boot-assessment rollback).
     """
 
-    _attr_name = "Target version"
+    _attr_translation_key = "target_version"
     _attr_icon = "mdi:package-variant"
 
     def __init__(self, coordinator) -> None:

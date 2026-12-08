@@ -40,7 +40,7 @@ async def async_setup_entry(
 class DarkModeSwitch(DashboardAssistantEntity, SwitchEntity):
     """ON drives the frontend into its dark theme, OFF back to light."""
 
-    _attr_name = "Dark mode"
+    _attr_translation_key = "dark_mode"
     _attr_icon = "mdi:theme-light-dark"
 
     def __init__(self, coordinator) -> None:
@@ -66,7 +66,7 @@ class ButtonBarSwitch(DashboardAssistantEntity, SwitchEntity):
     Prev/Next and Keyboard buttons go with it.
     """
 
-    _attr_name = "Button bar"
+    _attr_translation_key = "button_bar"
     _attr_icon = "mdi:dock-bottom"
 
     def __init__(self, coordinator) -> None:
@@ -88,7 +88,7 @@ class ButtonBarSwitch(DashboardAssistantEntity, SwitchEntity):
 class SendspinSwitch(DashboardAssistantEntity, SwitchEntity):
     """ON makes the device a Sendspin player — a speaker for Music Assistant."""
 
-    _attr_name = "Sendspin player"
+    _attr_translation_key = "sendspin_player"
     _attr_icon = "mdi:speaker-multiple"
 
     def __init__(self, coordinator) -> None:
@@ -154,7 +154,7 @@ class ScreensaverSwitch(DashboardAssistantEntity, SwitchEntity):
     touches the screen.
     """
 
-    _attr_name = "Screen saver"
+    _attr_translation_key = "screen_saver"
     _attr_icon = "mdi:monitor-star"
 
     def __init__(self, coordinator) -> None:
@@ -182,7 +182,7 @@ class VncSwitch(DashboardAssistantEntity, SwitchEntity):
     would outlive its session in the history.
     """
 
-    _attr_name = "VNC"
+    _attr_translation_key = "vnc"
     _attr_icon = "mdi:remote-desktop"
     _unrecorded_attributes = frozenset({"password"})
 

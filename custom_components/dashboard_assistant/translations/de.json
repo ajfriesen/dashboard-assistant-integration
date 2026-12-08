@@ -1,0 +1,330 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Gerät über seine Adresse hinzufügen",
+        "description": "Dashboard-Assistant-Geräte in deinem Netzwerk werden normalerweise von selbst gefunden: Schau unter Entdeckt in Einstellungen → Geräte & Dienste. Ein Gerät in einem anderen Netzwerksegment, etwa einem eigenen VLAN, wird nicht gefunden. Gib dann hier seine Adresse ein; sie steht auf dem ⓘ-Bildschirm des Geräts. Home Assistant muss das Gerät auf den TCP-Ports 8081 und 8443 erreichen können.",
+        "data": {
+          "host": "Adresse"
+        },
+        "data_description": {
+          "host": "Die IP-Adresse oder der Hostname des Geräts, zum Beispiel 192.168.20.31."
+        }
+      },
+      "zeroconf_confirm": {
+        "title": "{name} hinzufügen",
+        "description": "{name} zu Home Assistant hinzufügen? Es koppelt sich von selbst, du musst nichts eintippen.",
+        "submit": "Hinzufügen"
+      }
+    },
+    "error": {
+      "cannot_connect": "Verbindung fehlgeschlagen",
+      "pairing_closed": "Dieses Gerät ist bereits gekoppelt, und das Entfernen seines Eintrags in Home Assistant öffnet die Kopplung nicht wieder. Flashe das Gerät neu und versuch es dann noch einmal; drück beim nächsten Mal vor dem Entfernen seine Taste Werksreset.",
+      "cert_mismatch": "Dieses Gerät zeigt ein anderes Sicherheitszertifikat als das, das Home Assistant beim Hinzufügen gespeichert hat. Nach einem Werksreset ist das zu erwarten. Gab es keinen, gibt sich in deinem Netzwerk womöglich etwas anderes als dieses Gerät aus.",
+      "invalid_auth": "Das Gerät hat das Token abgelehnt, das es gerade selbst herausgegeben hat. Versuch es noch einmal.",
+      "tls_required": "Dieses Gerät bietet keine verschlüsselte Verbindung an und kann sich deshalb nicht koppeln. Aktualisiere sein Betriebssystem und versuch es dann noch einmal."
+    },
+    "abort": {
+      "already_configured": "Dieses Gerät ist bereits eingerichtet",
+      "cannot_connect": "Das Gerät war nicht erreichbar, um es zu erkennen; vielleicht startet es noch. Es wird automatisch wieder gefunden.",
+      "tls_required": "Dieses Gerät bietet keine verschlüsselte Verbindung an und kann sich deshalb nicht koppeln. Aktualisiere sein Betriebssystem, dann wird es erneut gefunden."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Konfigurieren",
+        "menu_options": {
+          "pages": "Seiten",
+          "region": "Zeitzone und Sprache",
+          "license": "Lizenz"
+        }
+      },
+      "pages": {
+        "title": "Seiten",
+        "description": "Die Seiten, die dieses Gerät zeigt. Die erste Seite ist seine Startseite: Dort startet es, und seine Home-Taste führt dorthin zurück.",
+        "data": {
+          "pages": "Seiten"
+        },
+        "data_description": {
+          "pages": "Jede Seite ist eine Home-Assistant-Seite oder eine beliebige Website, in dieser Reihenfolge. Die Auswahl Seite und die Tasten Nächste Seite und Vorherige Seite wechseln zwischen ihnen. Dashboards und Apps nur für Administratoren erscheinen nur, wenn der Benutzer des Geräts (dashboard-assistant-…) Administrator ist; das änderst du unter Einstellungen → Personen → Benutzer. Das Gerät meldet sich nur bei Home Assistant an, andere Websites zeigt es daher abgemeldet."
+        }
+      },
+      "region": {
+        "title": "Zeitzone und Sprache",
+        "description": "Home Assistant selbst verwendet {ha_timezone} und {ha_language}.",
+        "data": {
+          "timezone": "Zeitzone",
+          "locale": "Sprache"
+        },
+        "data_description": {
+          "timezone": "Stellt die Uhr im Bildschirmschoner und auf jeder Seite.",
+          "locale": "Die Sprache des Browsers und das Layout der Bildschirmtastatur. Home-Assistant-Seiten folgen ihr, außer der Benutzer des Geräts hat in seinem Profil eine Sprache gewählt. Eine Änderung startet das Dashboard auf dem Gerät neu."
+        }
+      },
+      "license": {
+        "title": "Lizenz",
+        "description": "Eine Lizenz hält Dashboard Assistant gepflegt und in Entwicklung und schaltet auf diesem Gerät die Funktionen für Unterstützer frei, etwa den Sprachassistenten. Du bekommst sie unter {sponsor_url}; der Schlüssel kommt per E-Mail.\n\nLizenz dieses Geräts: {current}.",
+        "data": {
+          "license_key": "Lizenzschlüssel",
+          "remove_license": "Lizenzschlüssel von diesem Gerät entfernen"
+        },
+        "data_description": {
+          "license_key": "Der Schlüssel aus deiner Kauf-E-Mail. Das Gerät prüft ihn sofort beim Lizenzserver. Lass das Feld leer, um die Lizenz des Geräts zu behalten.",
+          "remove_license": "Gibt beim Lizenzserver nichts frei: Um eine Lizenz auf ein anderes Gerät zu übertragen, schreib an die Support-Adresse."
+        }
+      }
+    },
+    "error": {
+      "page_has_both": "„{page}“ hat eine Home-Assistant-Seite und eine Website. Eine Seite zeigt nur eins davon, leere also das andere Feld.",
+      "page_has_neither": "„{page}“ hat weder eine Home-Assistant-Seite noch eine Website. Wähl eins davon oder entferne die Seite.",
+      "invalid_url": "„{page}“: Eine Website braucht eine vollständige Adresse, die mit http:// oder https:// beginnt.",
+      "no_ha_url": "„{page}“: Home Assistant hat keine URL, die das Gerät erreichen kann. Leg eine unter Einstellungen → System → Netzwerk fest oder füg die Seite als Website hinzu.",
+      "cannot_connect": "Das Gerät war nicht erreichbar. Prüf, ob es eingeschaltet ist, und versuch es noch einmal.",
+      "region_rejected": "Das Gerät unterstützt diese Zeitzone oder Sprache nicht. Wähl eine andere.",
+      "license_rejected": "Der Lizenzserver hat diesen Schlüssel abgelehnt: {reason}",
+      "license_server_unreachable": "Das Gerät hat den Lizenzserver nicht erreicht. Prüf seine Internetverbindung und versuch es noch einmal."
+    },
+    "abort": {
+      "device_unavailable": "Das Gerät ist nicht verbunden, daher lassen sich seine Einstellungen nicht anzeigen. Versuch es noch einmal, sobald es wieder online ist.",
+      "region_unavailable": "Das Gerät meldet keine Zeitzone und Sprache mehr, daher lassen sie sich nicht ändern. Vielleicht wurde sein Betriebssystem auf eine ältere Version zurückgesetzt.",
+      "license_unavailable": "Das Gerät meldet keine Lizenz mehr. Vielleicht wurde sein Betriebssystem auf eine ältere Version zurückgesetzt."
+    }
+  },
+  "selector": {
+    "pages": {
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "Erscheint in der Auswahl Seite. Leer lassen, um den Namen der Home-Assistant-Seite zu verwenden."
+        },
+        "ha_page": {
+          "name": "Home-Assistant-Seite",
+          "description": "Ein Dashboard, einer seiner Tabs oder eine App wie Music Assistant. Füll dieses Feld oder Website aus, nicht beide."
+        },
+        "url": {
+          "name": "Website",
+          "description": "Eine beliebige Website, beginnend mit http:// oder https://. Füll dieses Feld oder Home-Assistant-Seite aus, nicht beide."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_earlier_generation": {
+      "message": "Dieses Gerät hat nur eine Systemgeneration, es gibt also nichts, worauf es zurückgesetzt werden könnte."
+    },
+    "charge_rejected": {
+      "message": "Das Gerät hat diese Ladegrenze abgelehnt. Das Laden muss unterhalb der Grenze beginnen, an der es stoppt; setz also zuerst Ladestopp, wenn du beide anhebst. ({reason})"
+    },
+    "voice_needs_license": {
+      "message": "Der Sprachassistent braucht eine Lizenz für dieses Gerät. Gib deinen Lizenzschlüssel unter Einstellungen → Geräte & Dienste → Dashboard Assistant → Konfigurieren → Lizenz ein."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "battery_charging": {
+        "name": "Akku lädt"
+      },
+      "filesystem": {
+        "name": "Dateisystem"
+      }
+    },
+    "button": {
+      "factory_reset": {
+        "name": "Werksreset"
+      },
+      "next_page": {
+        "name": "Nächste Seite"
+      },
+      "previous_page": {
+        "name": "Vorherige Seite"
+      },
+      "reboot": {
+        "name": "Neu starten"
+      },
+      "reload_page": {
+        "name": "Seite neu laden"
+      },
+      "roll_back": {
+        "name": "Rollback"
+      },
+      "shut_down": {
+        "name": "Herunterfahren"
+      },
+      "take_screenshot": {
+        "name": "Screenshot aufnehmen"
+      }
+    },
+    "image": {
+      "screenshot": {
+        "name": "Screenshot"
+      }
+    },
+    "light": {
+      "display": {
+        "name": "Display"
+      }
+    },
+    "number": {
+      "charge_start": {
+        "name": "Ladestart"
+      },
+      "charge_stop": {
+        "name": "Ladestopp"
+      },
+      "screen_saver_brightness": {
+        "name": "Bildschirmschoner-Helligkeit"
+      },
+      "screen_saver_timeout": {
+        "name": "Bildschirmschoner-Wartezeit"
+      },
+      "vnc_timeout": {
+        "name": "VNC-Zeitlimit"
+      },
+      "zoom": {
+        "name": "Zoom"
+      }
+    },
+    "select": {
+      "audio_input": {
+        "name": "Audioeingang"
+      },
+      "audio_output": {
+        "name": "Audioausgabe"
+      },
+      "page": {
+        "name": "Seite"
+      },
+      "pipeline": {
+        "name": "Assistent",
+        "state": {
+          "preferred": "Bevorzugt"
+        }
+      },
+      "rotation": {
+        "name": "Drehung"
+      },
+      "screen_saver_style": {
+        "name": "Bildschirmschoner-Stil"
+      },
+      "target_version": {
+        "name": "Zielversion"
+      },
+      "vad_sensitivity": {
+        "name": "Erkennung, wann du fertig gesprochen hast",
+        "state": {
+          "aggressive": "Aggressiv",
+          "default": "Standard",
+          "relaxed": "Entspannt"
+        }
+      },
+      "wake_word_sensitivity": {
+        "name": "Empfindlichkeit des Aktivierungsworts",
+        "state": {
+          "slightly_sensitive": "Etwas empfindlich",
+          "moderately_sensitive": "Mäßig empfindlich",
+          "very_sensitive": "Sehr empfindlich"
+        }
+      }
+    },
+    "sensor": {
+      "battery": {
+        "name": "Akku"
+      },
+      "cpu_usage": {
+        "name": "CPU-Auslastung"
+      },
+      "generations": {
+        "name": "Generationen"
+      },
+      "hostname": {
+        "name": "Hostname"
+      },
+      "ip_address": {
+        "name": "IP-Adresse"
+      },
+      "last_touch": {
+        "name": "Letzte Berührung"
+      },
+      "license": {
+        "name": "Lizenz",
+        "state": {
+          "none": "Kein Lizenzschlüssel",
+          "active": "Aktiv",
+          "inactive": "Ungültig"
+        }
+      },
+      "memory_total": {
+        "name": "Arbeitsspeicher gesamt"
+      },
+      "memory_used": {
+        "name": "Arbeitsspeicher belegt"
+      },
+      "model": {
+        "name": "Modell"
+      },
+      "oom_kills": {
+        "name": "OOM-Kills"
+      },
+      "os_generation": {
+        "name": "OS-Generation"
+      },
+      "serial_number": {
+        "name": "Seriennummer"
+      },
+      "storage_total": {
+        "name": "Speicherplatz gesamt"
+      },
+      "storage_used": {
+        "name": "Speicherplatz belegt"
+      },
+      "swap_file_used": {
+        "name": "Auslagerungsdatei belegt"
+      },
+      "swapped_out": {
+        "name": "Ausgelagert"
+      },
+      "temperature": {
+        "name": "Temperatur"
+      },
+      "uptime": {
+        "name": "Betriebszeit"
+      },
+      "zram_used": {
+        "name": "Zram belegt"
+      }
+    },
+    "switch": {
+      "button_bar": {
+        "name": "Tastenleiste"
+      },
+      "dark_mode": {
+        "name": "Dunkler Modus"
+      },
+      "screen_saver": {
+        "name": "Bildschirmschoner"
+      },
+      "sendspin_player": {
+        "name": "Sendspin-Player"
+      },
+      "vnc": {
+        "name": "VNC"
+      },
+      "voice": {
+        "name": "Sprachassistent"
+      }
+    },
+    "update": {
+      "system_update": {
+        "name": "Systemupdate"
+      }
+    }
+  },
+  "issues": {
+    "echo_cancellation": {
+      "title": "{name}: Ton über die Mikrofonplatine ausgeben",
+      "description": "Der Sprachassistent auf {name} ist eingeschaltet, aber Audioausgabe und Audioeingang sind verschiedene Soundkarten. Die Mikrofonplatine kann nur das Echo dessen unterdrücken, was sie selbst abspielt. Antworten und Musik über einen anderen Ausgang hört das Mikrofon also mit: Anfragen werden falsch verstanden, und eine Antwort kann den Sprachassistenten erneut wecken. Stell die Audioausgabe des Geräts auf dieselbe Platine wie seinen Audioeingang."
+    }
+  }
+}
