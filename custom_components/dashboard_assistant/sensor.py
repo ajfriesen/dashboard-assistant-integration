@@ -40,7 +40,7 @@ class DashboardAssistantSensorDescription(SensorEntityDescription):
 SENSORS: tuple[DashboardAssistantSensorDescription, ...] = (
     DashboardAssistantSensorDescription(
         key="last_touch",
-        name="Last touch",
+        translation_key="last_touch",
         native_unit_of_measurement=UnitOfTime.SECONDS,
         state_class=SensorStateClass.MEASUREMENT,
         icon="mdi:gesture-tap",
@@ -48,7 +48,7 @@ SENSORS: tuple[DashboardAssistantSensorDescription, ...] = (
     ),
     DashboardAssistantSensorDescription(
         key="mem_total",
-        name="Memory total",
+        translation_key="memory_total",
         native_unit_of_measurement=UnitOfInformation.MEBIBYTES,
         device_class=SensorDeviceClass.DATA_SIZE,
         icon="mdi:memory",
@@ -56,7 +56,7 @@ SENSORS: tuple[DashboardAssistantSensorDescription, ...] = (
     ),
     DashboardAssistantSensorDescription(
         key="mem_used",
-        name="Memory used",
+        translation_key="memory_used",
         native_unit_of_measurement=UnitOfInformation.MEBIBYTES,
         device_class=SensorDeviceClass.DATA_SIZE,
         state_class=SensorStateClass.MEASUREMENT,
@@ -69,7 +69,7 @@ SENSORS: tuple[DashboardAssistantSensorDescription, ...] = (
     # enough RAM.
     DashboardAssistantSensorDescription(
         key="zram_used",
-        name="Zram used",
+        translation_key="zram_used",
         native_unit_of_measurement=UnitOfInformation.MEBIBYTES,
         device_class=SensorDeviceClass.DATA_SIZE,
         state_class=SensorStateClass.MEASUREMENT,
@@ -79,7 +79,7 @@ SENSORS: tuple[DashboardAssistantSensorDescription, ...] = (
     ),
     DashboardAssistantSensorDescription(
         key="swap_file_used",
-        name="Swap file used",
+        translation_key="swap_file_used",
         native_unit_of_measurement=UnitOfInformation.MEBIBYTES,
         device_class=SensorDeviceClass.DATA_SIZE,
         state_class=SensorStateClass.MEASUREMENT,
@@ -89,7 +89,7 @@ SENSORS: tuple[DashboardAssistantSensorDescription, ...] = (
     ),
     DashboardAssistantSensorDescription(
         key="swapped_out",
-        name="Swapped out",
+        translation_key="swapped_out",
         native_unit_of_measurement=UnitOfInformation.MEBIBYTES,
         device_class=SensorDeviceClass.DATA_SIZE,
         state_class=SensorStateClass.TOTAL_INCREASING,
@@ -99,7 +99,7 @@ SENSORS: tuple[DashboardAssistantSensorDescription, ...] = (
     ),
     DashboardAssistantSensorDescription(
         key="oom_kills",
-        name="OOM kills",
+        translation_key="oom_kills",
         state_class=SensorStateClass.TOTAL_INCREASING,
         entity_category=EntityCategory.DIAGNOSTIC,
         icon="mdi:skull-crossbones",
@@ -107,7 +107,7 @@ SENSORS: tuple[DashboardAssistantSensorDescription, ...] = (
     ),
     DashboardAssistantSensorDescription(
         key="disk_total",
-        name="Storage total",
+        translation_key="storage_total",
         native_unit_of_measurement=UnitOfInformation.GIBIBYTES,
         device_class=SensorDeviceClass.DATA_SIZE,
         icon="mdi:harddisk",
@@ -115,7 +115,7 @@ SENSORS: tuple[DashboardAssistantSensorDescription, ...] = (
     ),
     DashboardAssistantSensorDescription(
         key="disk_used",
-        name="Storage used",
+        translation_key="storage_used",
         native_unit_of_measurement=UnitOfInformation.GIBIBYTES,
         device_class=SensorDeviceClass.DATA_SIZE,
         state_class=SensorStateClass.MEASUREMENT,
@@ -124,7 +124,7 @@ SENSORS: tuple[DashboardAssistantSensorDescription, ...] = (
     ),
     DashboardAssistantSensorDescription(
         key="generations",
-        name="Generations",
+        translation_key="generations",
         native_unit_of_measurement="generations",
         state_class=SensorStateClass.MEASUREMENT,
         icon="mdi:layers-triple",
@@ -132,7 +132,7 @@ SENSORS: tuple[DashboardAssistantSensorDescription, ...] = (
     ),
     DashboardAssistantSensorDescription(
         key="generation",
-        name="OS generation",
+        translation_key="os_generation",
         entity_category=EntityCategory.DIAGNOSTIC,
         icon="mdi:tag-text",
         # State is the current generation's NixOS label (the tag it was built
@@ -143,13 +143,13 @@ SENSORS: tuple[DashboardAssistantSensorDescription, ...] = (
     ),
     DashboardAssistantSensorDescription(
         key="ip",
-        name="IP address",
+        translation_key="ip_address",
         icon="mdi:ip-network",
         value_fn=lambda s: s["host"]["ip"] or None,
     ),
     DashboardAssistantSensorDescription(
         key="uptime",
-        name="Uptime",
+        translation_key="uptime",
         native_unit_of_measurement=UnitOfTime.SECONDS,
         device_class=SensorDeviceClass.DURATION,
         entity_category=EntityCategory.DIAGNOSTIC,
@@ -158,7 +158,7 @@ SENSORS: tuple[DashboardAssistantSensorDescription, ...] = (
     ),
     DashboardAssistantSensorDescription(
         key="cpu",
-        name="CPU usage",
+        translation_key="cpu_usage",
         native_unit_of_measurement=PERCENTAGE,
         state_class=SensorStateClass.MEASUREMENT,
         icon="mdi:cpu-64-bit",
@@ -166,21 +166,21 @@ SENSORS: tuple[DashboardAssistantSensorDescription, ...] = (
     ),
     DashboardAssistantSensorDescription(
         key="hostname",
-        name="Hostname",
+        translation_key="hostname",
         entity_category=EntityCategory.DIAGNOSTIC,
         icon="mdi:server",
         value_fn=lambda s: s["device"]["hostname"] or None,
     ),
     DashboardAssistantSensorDescription(
         key="model",
-        name="Model",
+        translation_key="model",
         entity_category=EntityCategory.DIAGNOSTIC,
         icon="mdi:chip",
         value_fn=lambda s: s["device"]["model"] or None,
     ),
     DashboardAssistantSensorDescription(
         key="serial",
-        name="Serial number",
+        translation_key="serial_number",
         entity_category=EntityCategory.DIAGNOSTIC,
         icon="mdi:barcode",
         value_fn=lambda s: s["device"]["serial"] or None,
@@ -189,7 +189,7 @@ SENSORS: tuple[DashboardAssistantSensorDescription, ...] = (
 
 BATTERY_SENSOR = DashboardAssistantSensorDescription(
     key="battery",
-    name="Battery",
+    translation_key="battery",
     native_unit_of_measurement=PERCENTAGE,
     device_class=SensorDeviceClass.BATTERY,
     state_class=SensorStateClass.MEASUREMENT,
@@ -198,7 +198,7 @@ BATTERY_SENSOR = DashboardAssistantSensorDescription(
 
 TEMPERATURE_SENSOR = DashboardAssistantSensorDescription(
     key="temperature",
-    name="Temperature",
+    translation_key="temperature",
     native_unit_of_measurement=UnitOfTemperature.CELSIUS,
     device_class=SensorDeviceClass.TEMPERATURE,
     state_class=SensorStateClass.MEASUREMENT,

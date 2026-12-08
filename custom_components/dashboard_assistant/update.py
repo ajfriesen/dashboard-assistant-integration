@@ -38,7 +38,7 @@ async def async_setup_entry(
 class SystemUpdate(DashboardAssistantEntity, UpdateEntity):
     """Tracks the OS release; offers Install when the image can apply updates."""
 
-    _attr_name = "System update"
+    _attr_translation_key = "system_update"
     _attr_device_class = UpdateDeviceClass.FIRMWARE
     # UpdateEntity defaults to the Config category; None puts it under Controls.
     _attr_entity_category = None

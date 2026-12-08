@@ -353,3 +353,27 @@ async def test_no_charge_numbers_without_thresholds(
     """A Pi, a mini-PC, or an OS from before the thresholds."""
     assert hass.states.get(f"number.{DEVICE_SLUG}_charge_start") is None
     assert hass.states.get(f"number.{DEVICE_SLUG}_charge_stop") is None
+
+
+async def test_a_german_home_assistant_shows_german_names(
+    hass: HomeAssistant,
+    aioclient_mock: Any,
+    device_info: dict[str, Any],
+    device_state: dict[str, Any],
+) -> None:
+    """Entity names follow Home Assistant's language.
+
+    So do the ids of entities created in it: Home Assistant builds them from
+    the name in its own language when that language writes them natively, as
+    German does. Entities that already exist keep their ids.
+    """
+    await hass.config.async_update(language="de")
+    await setup_device(hass, aioclient_mock, device_info, device_state)
+
+    dark = hass.states.get(f"switch.{DEVICE_SLUG}_dunkler_modus")
+    assert dark is not None
+    assert dark.attributes["friendly_name"].endswith("Dunkler Modus")
+
+    update = hass.states.get(f"update.{DEVICE_SLUG}_systemupdate")
+    assert update is not None
+    assert update.attributes["friendly_name"].endswith("Systemupdate")

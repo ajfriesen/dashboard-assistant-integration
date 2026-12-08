@@ -122,12 +122,94 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "battery_charging": {
+        "name": "Battery charging"
+      },
+      "filesystem": {
+        "name": "Filesystem"
+      }
+    },
+    "button": {
+      "factory_reset": {
+        "name": "Factory reset"
+      },
+      "next_page": {
+        "name": "Next page"
+      },
+      "previous_page": {
+        "name": "Previous page"
+      },
+      "reboot": {
+        "name": "Reboot"
+      },
+      "reload_page": {
+        "name": "Reload page"
+      },
+      "roll_back": {
+        "name": "Roll back"
+      },
+      "shut_down": {
+        "name": "Shut down"
+      },
+      "take_screenshot": {
+        "name": "Take screenshot"
+      }
+    },
+    "image": {
+      "screenshot": {
+        "name": "Screenshot"
+      }
+    },
+    "light": {
+      "display": {
+        "name": "Display"
+      }
+    },
+    "number": {
+      "charge_start": {
+        "name": "Charge start"
+      },
+      "charge_stop": {
+        "name": "Charge stop"
+      },
+      "screen_saver_brightness": {
+        "name": "Screen saver brightness"
+      },
+      "screen_saver_timeout": {
+        "name": "Screen saver timeout"
+      },
+      "vnc_timeout": {
+        "name": "Remote desktop timeout"
+      },
+      "zoom": {
+        "name": "Zoom"
+      }
+    },
     "select": {
+      "audio_input": {
+        "name": "Audio input"
+      },
+      "audio_output": {
+        "name": "Audio output"
+      },
+      "page": {
+        "name": "Page"
+      },
       "pipeline": {
         "name": "Assistant",
         "state": {
           "preferred": "Preferred"
         }
+      },
+      "rotation": {
+        "name": "Rotation"
+      },
+      "screen_saver_style": {
+        "name": "Screen saver style"
+      },
+      "target_version": {
+        "name": "Target version"
       },
       "vad_sensitivity": {
         "name": "Finished speaking detection",
@@ -146,12 +228,25 @@
         }
       }
     },
-    "switch": {
-      "voice": {
-        "name": "Voice assistant"
-      }
-    },
     "sensor": {
+      "battery": {
+        "name": "Battery"
+      },
+      "cpu_usage": {
+        "name": "CPU usage"
+      },
+      "generations": {
+        "name": "Generations"
+      },
+      "hostname": {
+        "name": "Hostname"
+      },
+      "ip_address": {
+        "name": "IP address"
+      },
+      "last_touch": {
+        "name": "Last touch"
+      },
       "license": {
         "name": "License",
         "state": {
@@ -159,6 +254,70 @@
           "active": "Active",
           "inactive": "Not valid"
         }
+      },
+      "memory_total": {
+        "name": "Memory total"
+      },
+      "memory_used": {
+        "name": "Memory used"
+      },
+      "model": {
+        "name": "Model"
+      },
+      "oom_kills": {
+        "name": "OOM kills"
+      },
+      "os_generation": {
+        "name": "OS generation"
+      },
+      "serial_number": {
+        "name": "Serial number"
+      },
+      "storage_total": {
+        "name": "Storage total"
+      },
+      "storage_used": {
+        "name": "Storage used"
+      },
+      "swap_file_used": {
+        "name": "Swap file used"
+      },
+      "swapped_out": {
+        "name": "Swapped out"
+      },
+      "temperature": {
+        "name": "Temperature"
+      },
+      "uptime": {
+        "name": "Uptime"
+      },
+      "zram_used": {
+        "name": "Zram used"
+      }
+    },
+    "switch": {
+      "button_bar": {
+        "name": "Button bar"
+      },
+      "dark_mode": {
+        "name": "Dark mode"
+      },
+      "screen_saver": {
+        "name": "Screen saver"
+      },
+      "sendspin_player": {
+        "name": "Sendspin player"
+      },
+      "vnc": {
+        "name": "Remote desktop"
+      },
+      "voice": {
+        "name": "Voice assistant"
+      }
+    },
+    "update": {
+      "system_update": {
+        "name": "System update"
       }
     }
   },

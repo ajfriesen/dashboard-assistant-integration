@@ -40,7 +40,7 @@ async def async_setup_entry(
 class BatteryChargingSensor(DashboardAssistantEntity, BinarySensorEntity):
     """Whether the battery is charging."""
 
-    _attr_name = "Battery charging"
+    _attr_translation_key = "battery_charging"
     _attr_device_class = BinarySensorDeviceClass.BATTERY_CHARGING
 
     def __init__(self, coordinator) -> None:
@@ -59,7 +59,7 @@ class FilesystemProblemSensor(DashboardAssistantEntity, BinarySensorEntity):
     for diagnosis.
     """
 
-    _attr_name = "Filesystem"
+    _attr_translation_key = "filesystem"
     _attr_device_class = BinarySensorDeviceClass.PROBLEM
     _attr_entity_category = EntityCategory.DIAGNOSTIC
 

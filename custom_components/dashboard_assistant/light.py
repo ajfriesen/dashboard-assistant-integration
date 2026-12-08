@@ -34,7 +34,7 @@ def _to_pct(brightness: int) -> int:
 class DisplayLight(DashboardAssistantEntity, LightEntity):
     """The panel/monitor: on/off drives DPMS power, brightness the backlight."""
 
-    _attr_name = "Display"
+    _attr_translation_key = "display"
     _attr_icon = "mdi:monitor"
     _attr_color_mode = ColorMode.BRIGHTNESS
     _attr_supported_color_modes = {ColorMode.BRIGHTNESS}

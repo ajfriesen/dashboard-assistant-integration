@@ -19,8 +19,9 @@ from custom_components.dashboard_assistant.switch import VncSwitch
 from .conftest import BASE, HOST, setup_device
 from .test_commands import DEVICE_SLUG, last_request_json
 
-SWITCH = f"switch.{DEVICE_SLUG}_vnc"
-TIMEOUT = f"number.{DEVICE_SLUG}_vnc_timeout"
+# Named "Remote desktop": people know the feature, not the protocol.
+SWITCH = f"switch.{DEVICE_SLUG}_remote_desktop"
+TIMEOUT = f"number.{DEVICE_SLUG}_remote_desktop_timeout"
 
 VNC_ON = {
     "on": True,
@@ -38,6 +39,7 @@ async def test_vnc_entities_when_off(
     switch = hass.states.get(SWITCH)
     assert switch is not None
     assert switch.state == "off"
+    assert switch.attributes["friendly_name"].endswith("Remote desktop")
     assert "password" not in switch.attributes
 
     timeout = hass.states.get(TIMEOUT)
