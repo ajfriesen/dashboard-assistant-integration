@@ -25,7 +25,7 @@ The tablet appears as a Home Assistant device and can be controlled:
 - Limit battery charging on a device that is always plugged in.
 - Pick the audio output (HDMI, headphone jack, a USB speaker) for music and dashboard sound, and the audio input (a USB microphone) for a voice assistant.
 - Talk to Assist: the device becomes a voice assistant that listens for a wake word (or a tap) and plays the reply. Pick the wake word in Home Assistant's voice settings, and the Assist pipeline and wake word sensitivity on the device page. Needs a [license](https://dashboardassistant.org/sponsor/), entered under **Configure → License**.
-- Switch on remote access over VNC, to use the tablet from your computer (e.g. to sign in to Google Calendar). Encrypted, a new password every session, closes itself after a timeout.
+- Switch on **Remote desktop** (VNC), to use the device from your computer (e.g. to sign in to Google Calendar). Encrypted, a new password every session, closes itself after a timeout.
 - Last touch sensor, when you want to turn off the tablet after the last touch or go back to a specific screen
 
 ## Installation

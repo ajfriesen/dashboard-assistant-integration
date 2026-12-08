@@ -180,7 +180,7 @@
         "name": "Screen saver timeout"
       },
       "vnc_timeout": {
-        "name": "VNC timeout"
+        "name": "Remote desktop timeout"
       },
       "zoom": {
         "name": "Zoom"
@@ -309,7 +309,7 @@
         "name": "Sendspin player"
       },
       "vnc": {
-        "name": "VNC"
+        "name": "Remote desktop"
       },
       "voice": {
         "name": "Voice assistant"

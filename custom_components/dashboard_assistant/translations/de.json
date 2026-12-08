@@ -180,7 +180,7 @@
         "name": "Bildschirmschoner-Wartezeit"
       },
       "vnc_timeout": {
-        "name": "VNC-Zeitlimit"
+        "name": "Remotedesktop-Zeitlimit"
       },
       "zoom": {
         "name": "Zoom"
@@ -309,7 +309,7 @@
         "name": "Sendspin-Player"
       },
       "vnc": {
-        "name": "VNC"
+        "name": "Remotedesktop"
       },
       "voice": {
         "name": "Sprachassistent"
