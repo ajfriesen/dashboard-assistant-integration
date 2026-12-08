@@ -206,6 +206,32 @@ TEMPERATURE_SENSOR = DashboardAssistantSensorDescription(
 )
 
 
+def _license_state(s: dict[str, Any]) -> str:
+    """none: no key; active: the license server granted features; inactive: a
+    key the license server refused, or whose grant ran out."""
+    license = s["license"]
+    if not license.get("key_set"):
+        return "none"
+    return "active" if license.get("features") else "inactive"
+
+
+LICENSE_SENSOR = DashboardAssistantSensorDescription(
+    key="license",
+    translation_key="license",
+    device_class=SensorDeviceClass.ENUM,
+    options=["none", "active", "inactive"],
+    entity_category=EntityCategory.DIAGNOSTIC,
+    icon="mdi:license",
+    value_fn=_license_state,
+    # The snapshot's license section as it is: only the key's last characters.
+    attr_fn=lambda s: {
+        k: v
+        for k in ("key", "features", "valid_until", "checked_at", "last_error")
+        if (v := s["license"].get(k)) not in (None, "")
+    },
+)
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: DashboardAssistantConfigEntry,
@@ -224,6 +250,9 @@ async def async_setup_entry(
         "temperature", {}
     ).get("present"):
         descriptions.append(TEMPERATURE_SENSOR)
+    # An OS without the license check reports no license section.
+    if isinstance(coordinator.data.get("license"), dict):
+        descriptions.append(LICENSE_SENSOR)
     async_add_entities(
         DashboardAssistantSensor(coordinator, description)
         for description in descriptions

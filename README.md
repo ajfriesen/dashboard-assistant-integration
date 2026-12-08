@@ -24,7 +24,7 @@ The tablet appears as a Home Assistant device and can be controlled:
 - Use a screen saver, with its own brightness.
 - Limit battery charging on a device that is always plugged in.
 - Pick the audio output (HDMI, headphone jack, a USB speaker) for music and dashboard sound, and the audio input (a USB microphone) for a voice assistant.
-- Talk to Assist: the device becomes a voice assistant that listens for a wake word (or a tap) and plays the reply. Pick the wake word in Home Assistant's voice settings, and the Assist pipeline and wake word sensitivity on the device page.
+- Talk to Assist: the device becomes a voice assistant that listens for a wake word (or a tap) and plays the reply. Pick the wake word in Home Assistant's voice settings, and the Assist pipeline and wake word sensitivity on the device page. Needs a [license](https://dashboardassistant.org/sponsor/), entered under **Configure → License**.
 - Switch on remote access over VNC, to use the tablet from your computer (e.g. to sign in to Google Calendar). Encrypted, a new password every session, closes itself after a timeout.
 - Last touch sensor, when you want to turn off the tablet after the last touch or go back to a specific screen
 
@@ -65,7 +65,11 @@ Open the Dashboard Assistant settings:
 
 ![dashboard-assistant-configure.png](images/dashboard-assistant-configure.png)
 
-Once the device's OS supports it, **Configure** first asks what to change: **Pages**, or **Time zone and language**.
+Once the device's OS supports it, **Configure** first asks what to change: **Pages**, **Time zone and language**, or **License**.
+
+### 5. Enter a license key (optional)
+
+A [license](https://dashboardassistant.org/sponsor/) keeps Dashboard Assistant maintained and developed, and unlocks the supporter features, like the voice assistant. Paste the key from your purchase email under **Configure → License**. The device checks it with the license server right away; the **License** sensor shows whether it is active.
 
 ## Author
 

@@ -17,7 +17,19 @@ from .const import LOGGER
 
 
 class DashboardAssistantError(Exception):
-    """Base error talking to the daemon."""
+    """Base error talking to the daemon.
+
+    An HTTP error carries its status and the device's own words (``reason``),
+    which may be worth showing: the license server's reason for refusing a
+    key, say.
+    """
+
+    def __init__(
+        self, message: str, *, status: int | None = None, reason: str = ""
+    ) -> None:
+        super().__init__(message)
+        self.status = status
+        self.reason = reason
 
 
 class DashboardAssistantAuthError(DashboardAssistantError):
@@ -227,7 +239,11 @@ class DashboardAssistantClient:
                         if resp.status == 400
                         else DashboardAssistantError
                     )
-                    raise error(f"HTTP {resp.status}: {text.strip()}")
+                    raise error(
+                        f"HTTP {resp.status}: {text.strip()}",
+                        status=resp.status,
+                        reason=text.strip(),
+                    )
                 if resp.content_type == "application/json":
                     return await resp.json()
                 return await resp.read()
@@ -355,6 +371,16 @@ class DashboardAssistantClient:
         if sensitivity is not None:
             payload["sensitivity"] = sensitivity
         return await self._request("POST", "/voice", payload)
+
+    async def async_set_license(self, key: str) -> dict[str, Any]:
+        """Give the device its license key; an empty key removes it.
+
+        The device checks the key with the license server before it answers,
+        so a refused key comes back as a 400 with the server's reason, and an
+        unreachable license server as a 502. It waits up to 30 s for the
+        license server, hence the longer timeout.
+        """
+        return await self._request("POST", "/license", {"key": key}, timeout=45)
 
     async def async_open_voice_tunnel(
         self, timeout: float = 10

@@ -71,3 +71,7 @@ HA_DEFAULT_PAGE = "default"
 # the first of which is the device's home. Never stored
 # in the entry; the device owns its page list (see DashboardAssistantOptionsFlow).
 CONF_PAGES = "pages"
+
+# The license form (options flow): the key to send, and removing the one set.
+CONF_LICENSE_KEY = "license_key"
+CONF_REMOVE_LICENSE = "remove_license"

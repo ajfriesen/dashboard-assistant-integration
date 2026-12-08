@@ -37,7 +37,8 @@
         "title": "Configure",
         "menu_options": {
           "pages": "Pages",
-          "region": "Time zone and language"
+          "region": "Time zone and language",
+          "license": "License"
         }
       },
       "pages": {
@@ -61,6 +62,18 @@
           "timezone": "Sets the clock on the screen saver and in every page.",
           "locale": "The browser's language and the on-screen keyboard's layout. Home Assistant pages follow it, unless the device's user picked a language in their profile. Changing it restarts the dashboard on the device."
         }
+      },
+      "license": {
+        "title": "License",
+        "description": "A license keeps Dashboard Assistant maintained and developed, and unlocks the supporter features on this device, like the voice assistant. Get one at https://dashboardassistant.org/sponsor/; the key comes by email.\n\nThis device's license: {current}.",
+        "data": {
+          "license_key": "License key",
+          "remove_license": "Remove the license key from this device"
+        },
+        "data_description": {
+          "license_key": "The key from your purchase email. The device checks it with the license server right away. Leave it empty to keep the license the device has.",
+          "remove_license": "Frees nothing at the license server: to move a license to another device, email the support address."
+        }
       }
     },
     "error": {
@@ -69,11 +82,14 @@
       "invalid_url": "“{page}”: a website needs a full address starting with http:// or https://.",
       "no_ha_url": "“{page}”: Home Assistant has no URL the device can reach. Set one under Settings → System → Network, or add the page as a website.",
       "cannot_connect": "Could not reach the device. Check it is on and try again.",
-      "region_rejected": "The device does not support this time zone or language. Pick another."
+      "region_rejected": "The device does not support this time zone or language. Pick another.",
+      "license_rejected": "The license server refused this key: {reason}",
+      "license_server_unreachable": "The device could not reach the license server. Check its internet connection and try again."
     },
     "abort": {
       "device_unavailable": "The device is not connected, so its settings cannot be shown. Try again once it is back online.",
-      "region_unavailable": "The device no longer reports a time zone and language, so they cannot be changed. Its OS may have been rolled back to an older version."
+      "region_unavailable": "The device no longer reports a time zone and language, so they cannot be changed. Its OS may have been rolled back to an older version.",
+      "license_unavailable": "The device no longer reports a license. Its OS may have been rolled back to an older version."
     }
   },
   "selector": {
@@ -100,6 +116,9 @@
     },
     "charge_rejected": {
       "message": "The device refused this charge threshold. Charging has to start below where it stops, so set Charge stop first when raising both. ({reason})"
+    },
+    "voice_needs_license": {
+      "message": "The voice assistant needs a license for this device. Enter your license key under Settings → Devices & services → Dashboard Assistant → Configure → License."
     }
   },
   "entity": {
@@ -130,6 +149,16 @@
     "switch": {
       "voice": {
         "name": "Voice assistant"
+      }
+    },
+    "sensor": {
+      "license": {
+        "name": "License",
+        "state": {
+          "none": "No license key",
+          "active": "Active",
+          "inactive": "Not valid"
+        }
       }
     }
   },

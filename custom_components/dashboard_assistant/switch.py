@@ -7,8 +7,10 @@ from typing import Any
 
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
+from .const import DOMAIN
 from .coordinator import DashboardAssistantConfigEntry
 from .entity import DashboardAssistantEntity
 
@@ -132,6 +134,11 @@ class VoiceSwitch(DashboardAssistantEntity, SwitchEntity):
         return bool(self.data["voice"].get("on"))
 
     async def async_turn_on(self, **kwargs: Any) -> None:
+        # The device refuses without a license (403); say where to get one.
+        if self.data["voice"].get("licensed") is False:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="voice_needs_license"
+            )
         snapshot = await self.coordinator.client.async_set_voice(on=True)
         await self._run_command(snapshot)
 

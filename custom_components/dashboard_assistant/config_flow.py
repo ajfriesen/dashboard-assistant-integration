@@ -21,6 +21,7 @@ from homeassistant.core import callback
 from homeassistant.generated.languages import LANGUAGES
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
+    BooleanSelector,
     LanguageSelector,
     LanguageSelectorConfig,
     ObjectSelector,
@@ -29,6 +30,9 @@ from homeassistant.helpers.selector import (
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
+    TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
 )
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 
@@ -45,6 +49,8 @@ from .api import (
 )
 from .const import (
     CONF_CERT_FINGERPRINT,
+    CONF_LICENSE_KEY,
+    CONF_REMOVE_LICENSE,
     CONF_LOCALE,
     CONF_PAGES,
     CONF_TIMEZONE,
@@ -261,8 +267,8 @@ class DashboardAssistantOptionsFlow(OptionsFlow):
     to it.
 
     A menu picks the form, so each saves on its own: changing the timezone
-    never rewrites the page list. A device too old to have a region reports
-    none, and goes straight to its pages.
+    never rewrites the page list. A device too old to have a region or a
+    license check reports neither, and goes straight to its pages.
     """
 
     async def async_step_init(
@@ -272,9 +278,15 @@ class DashboardAssistantOptionsFlow(OptionsFlow):
         if entry.state is not ConfigEntryState.LOADED:
             # Everything here comes from the device, so there is nothing to show.
             return self.async_abort(reason="device_unavailable")
-        if _region(entry.runtime_data.data) is None:
+        data = entry.runtime_data.data
+        menu = ["pages"]
+        if _region(data) is not None:
+            menu.append("region")
+        if isinstance(data.get("license"), dict):
+            menu.append("license")
+        if menu == ["pages"]:
             return await self.async_step_pages()
-        return self.async_show_menu(step_id="init", menu_options=["pages", "region"])
+        return self.async_show_menu(step_id="init", menu_options=menu)
 
     async def async_step_pages(
         self, user_input: dict[str, Any] | None = None
@@ -426,6 +438,74 @@ class DashboardAssistantOptionsFlow(OptionsFlow):
                 "ha_language": self.hass.config.language,
             },
         )
+
+    async def async_step_license(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """The device's license key, for the supporter features (voice).
+
+        The device keeps the key and never reports it whole, so the field
+        starts empty and an empty field changes nothing; removing the key is
+        its own checkbox. The device checks a new key with the license server
+        before it answers, so a refused key shows the server's reason here.
+        """
+        entry = self.config_entry
+        if entry.state is not ConfigEntryState.LOADED:
+            return self.async_abort(reason="device_unavailable")
+        coordinator = entry.runtime_data
+        license = coordinator.data.get("license")
+        if not isinstance(license, dict):
+            return self.async_abort(reason="license_unavailable")
+
+        errors: dict[str, str] = {}
+        placeholders = {"current": _license_summary(license), "reason": ""}
+        if user_input is not None:
+            key = "".join(user_input.get(CONF_LICENSE_KEY, "").split())
+            if user_input.get(CONF_REMOVE_LICENSE):
+                key = ""
+            elif not key:
+                return self.async_create_entry(data={})
+            try:
+                snapshot = await coordinator.client.async_set_license(key)
+            except DashboardAssistantRejectedError as err:
+                errors[CONF_LICENSE_KEY] = "license_rejected"
+                placeholders["reason"] = err.reason
+            except DashboardAssistantError as err:
+                errors["base"] = (
+                    "license_server_unreachable"
+                    if err.status == 502
+                    else "cannot_connect"
+                )
+            else:
+                coordinator.apply_snapshot(snapshot)
+                return self.async_create_entry(data={})
+
+        return self.async_show_form(
+            step_id="license",
+            data_schema=vol.Schema(
+                {
+                    vol.Optional(CONF_LICENSE_KEY, default=""): TextSelector(
+                        TextSelectorConfig(type=TextSelectorType.PASSWORD)
+                    ),
+                    vol.Optional(CONF_REMOVE_LICENSE, default=False): BooleanSelector(),
+                }
+            ),
+            errors=errors,
+            description_placeholders=placeholders,
+        )
+
+
+def _license_summary(license: dict[str, Any]) -> str:
+    """What the form says about the device's license: never the whole key."""
+    if not license.get("key_set"):
+        return "none"
+    summary = f"key ending in {license.get('key') or '?'}"
+    valid_until = str(license.get("valid_until") or "")
+    if license.get("features") and valid_until:
+        return f"{summary}, valid until {valid_until[:10]}"
+    if license.get("last_error"):
+        return f"{summary}, not valid: {license['last_error']}"
+    return f"{summary}, not checked yet"
 
 
 def _region(data: dict[str, Any]) -> dict[str, str] | None:
