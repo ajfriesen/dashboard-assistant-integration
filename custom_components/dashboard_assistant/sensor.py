@@ -52,6 +52,7 @@ SENSORS: tuple[DashboardAssistantSensorDescription, ...] = (
         native_unit_of_measurement=UnitOfInformation.MEBIBYTES,
         device_class=SensorDeviceClass.DATA_SIZE,
         icon="mdi:memory",
+        entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda s: s["memory"]["total_mib"],
     ),
     DashboardAssistantSensorDescription(
@@ -61,6 +62,7 @@ SENSORS: tuple[DashboardAssistantSensorDescription, ...] = (
         device_class=SensorDeviceClass.DATA_SIZE,
         state_class=SensorStateClass.MEASUREMENT,
         icon="mdi:memory",
+        entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda s: s["memory"]["used_mib"],
     ),
     # Swap: zram (compressed RAM) fills first, the swap file on flash only once
@@ -111,6 +113,7 @@ SENSORS: tuple[DashboardAssistantSensorDescription, ...] = (
         native_unit_of_measurement=UnitOfInformation.GIBIBYTES,
         device_class=SensorDeviceClass.DATA_SIZE,
         icon="mdi:harddisk",
+        entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda s: s["disk"]["total_gib"],
     ),
     DashboardAssistantSensorDescription(
@@ -120,6 +123,7 @@ SENSORS: tuple[DashboardAssistantSensorDescription, ...] = (
         device_class=SensorDeviceClass.DATA_SIZE,
         state_class=SensorStateClass.MEASUREMENT,
         icon="mdi:harddisk",
+        entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda s: s["disk"]["used_gib"],
     ),
     DashboardAssistantSensorDescription(
@@ -128,6 +132,7 @@ SENSORS: tuple[DashboardAssistantSensorDescription, ...] = (
         native_unit_of_measurement="generations",
         state_class=SensorStateClass.MEASUREMENT,
         icon="mdi:layers-triple",
+        entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda s: s["generations"],
     ),
     DashboardAssistantSensorDescription(
@@ -162,6 +167,7 @@ SENSORS: tuple[DashboardAssistantSensorDescription, ...] = (
         native_unit_of_measurement=PERCENTAGE,
         state_class=SensorStateClass.MEASUREMENT,
         icon="mdi:cpu-64-bit",
+        entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda s: s["host"]["cpu"],
     ),
     DashboardAssistantSensorDescription(
@@ -202,6 +208,7 @@ TEMPERATURE_SENSOR = DashboardAssistantSensorDescription(
     native_unit_of_measurement=UnitOfTemperature.CELSIUS,
     device_class=SensorDeviceClass.TEMPERATURE,
     state_class=SensorStateClass.MEASUREMENT,
+    entity_category=EntityCategory.DIAGNOSTIC,
     value_fn=lambda s: s["temperature"]["celsius"],
 )
 

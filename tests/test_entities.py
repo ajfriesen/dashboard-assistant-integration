@@ -10,7 +10,9 @@ from __future__ import annotations
 import copy
 from typing import Any
 
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 
 from .conftest import setup_device
 
@@ -224,6 +226,30 @@ async def test_filesystem_sensor_reports_problem(
     assert fs is not None
     assert fs.state == "on"
     assert fs.attributes["corruption_errors"] == 3
+
+
+async def test_the_device_health_sensors_are_diagnostic(
+    hass: HomeAssistant, init_integration: Any, device_info: dict[str, Any]
+) -> None:
+    """CPU, memory, storage, temperature and the OS generations kept are about
+    the device, not the home, so they sit under Diagnostic and stay off the
+    auto-generated dashboard."""
+    registry = er.async_get(hass)
+    for key in (
+        "cpu",
+        "mem_total",
+        "mem_used",
+        "disk_total",
+        "disk_used",
+        "temperature",
+        "generations",
+    ):
+        entity_id = registry.async_get_entity_id(
+            "sensor", "dashboard_assistant", f"{device_info['node_id']}_{key}"
+        )
+        assert entity_id is not None, key
+        entry = registry.async_get(entity_id)
+        assert entry.entity_category is EntityCategory.DIAGNOSTIC, key
 
 
 async def test_swap_sensors_tell_zram_from_the_swap_file(
