@@ -27,14 +27,14 @@ KEY = "N5MHD-GCHLA-FHETO-TFD8I-II8YZ"
 LICENSED = {
     "key_set": True,
     "key": "II8YZ",
-    "features": ["voice"],
+    "licensed": True,
     "valid_until": "2027-01-07T15:41:04Z",
     "checked_at": "2026-12-08T15:41:04Z",
 }
 
 
 def with_license(snapshot: dict[str, Any], **license: Any) -> dict[str, Any]:
-    return {**snapshot, "license": {"key_set": False, "features": [], **license}}
+    return {**snapshot, "license": {"key_set": False, "licensed": False, **license}}
 
 
 def _license_writes(aioclient_mock: Any) -> list[dict[str, Any]]:
@@ -236,7 +236,7 @@ async def test_removing_the_key(
         ({}, "none"),
         (LICENSED, "active"),
         # The key is set, but the license server refused it or the grant ran
-        # out: the device has no features.
+        # out: the device is not licensed.
         (
             {
                 "key_set": True,
@@ -264,7 +264,7 @@ async def test_the_license_sensor(
     assert sensor.state == state
     assert "key" not in sensor.attributes or sensor.attributes["key"] == "II8YZ"
     if state == "active":
-        assert sensor.attributes["features"] == ["voice"]
+        assert sensor.attributes["licensed"] is True
         assert sensor.attributes["valid_until"] == "2027-01-07T15:41:04Z"
     if state == "inactive":
         assert sensor.attributes["last_error"] == "the license key is expired"
