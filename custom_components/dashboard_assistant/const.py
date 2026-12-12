@@ -81,3 +81,25 @@ CONF_IMMICH_URL = "url"
 CONF_IMMICH_API_KEY = "api_key"
 CONF_IMMICH_ALBUM = "album"
 CONF_REMOVE_IMMICH = "remove_immich"
+
+# The intercom's form (Configure → Intercom): the SIP account the device
+# registers with, and the door code it sends to open the door.
+CONF_INTERCOM_REGISTRAR = "registrar"
+CONF_INTERCOM_USERNAME = "username"
+CONF_INTERCOM_PASSWORD = "password"
+CONF_INTERCOM_DOOR_CODE = "door_code"
+CONF_INTERCOM_DOOR_STATION = "door_station"
+CONF_REMOVE_DOOR_CODE = "remove_door_code"
+
+# What the intercom's status can be (the OS repo's docs/adr/0023): off,
+# unlicensed and unconfigured from the daemon, the rest the agent's live state.
+INTERCOM_STATES = [
+    "off",
+    "unlicensed",
+    "unconfigured",
+    "unregistered",
+    "idle",
+    "ringing",
+    "in_call",
+    "error",
+]

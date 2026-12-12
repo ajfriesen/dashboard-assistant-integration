@@ -1,4 +1,4 @@
-"""Dark-mode, button bar, Sendspin player, voice assistant, screen saver and VNC switches."""
+"""Dark-mode, button bar, Sendspin player, voice assistant, intercom, screen saver and VNC switches."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from .const import DOMAIN
 from .coordinator import DashboardAssistantConfigEntry
 from .entity import DashboardAssistantEntity
+from .intercom import intercom_command
 
 
 async def async_setup_entry(
@@ -27,6 +28,8 @@ async def async_setup_entry(
         entities.append(SendspinSwitch(coordinator))
     if "voice" in coordinator.data:
         entities.append(VoiceSwitch(coordinator))
+    if "intercom" in coordinator.data:
+        entities.append(IntercomSwitch(coordinator))
     # Older OS builds have no screen saver; create nothing rather than a dead switch.
     if "screensaver" in coordinator.data:
         entities.append(ScreensaverSwitch(coordinator))
@@ -144,6 +147,42 @@ class VoiceSwitch(DashboardAssistantEntity, SwitchEntity):
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         snapshot = await self.coordinator.client.async_set_voice(on=False)
+        await self._run_command(snapshot)
+
+
+class IntercomSwitch(DashboardAssistantEntity, SwitchEntity):
+    """ON makes the device an indoor station: it registers with the home's
+    registrar and rings when the door station calls (docs/adr/0023 in the OS
+    repo). The account is set under Configure → Intercom.
+
+    Off by default on the device, like voice: it holds a microphone.
+    """
+
+    _attr_translation_key = "intercom"
+    _attr_icon = "mdi:doorbell-video"
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "intercom")
+
+    @property
+    def is_on(self) -> bool:
+        return bool(self.data["intercom"].get("on"))
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        # The device refuses without a license (403); say where to get one.
+        if self.data["intercom"].get("licensed") is False:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="intercom_needs_license"
+            )
+        snapshot = await intercom_command(
+            self.coordinator.client.async_set_intercom(on=True)
+        )
+        await self._run_command(snapshot)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        snapshot = await intercom_command(
+            self.coordinator.client.async_set_intercom(on=False)
+        )
         await self._run_command(snapshot)
 
 

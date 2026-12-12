@@ -23,6 +23,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.typing import StateType
 
+from .const import INTERCOM_STATES
 from .coordinator import DashboardAssistantConfigEntry, DashboardAssistantCoordinator
 from .entity import DashboardAssistantEntity
 
@@ -239,6 +240,33 @@ LICENSE_SENSOR = DashboardAssistantSensorDescription(
 )
 
 
+def _intercom_state(s: dict[str, Any]) -> str | None:
+    """The intercom's status; a state a newer OS added is unknown here."""
+    state = s["intercom"].get("state")
+    return state if state in INTERCOM_STATES else None
+
+
+INTERCOM_SENSOR = DashboardAssistantSensorDescription(
+    key="intercom_status",
+    translation_key="intercom_status",
+    device_class=SensorDeviceClass.ENUM,
+    options=INTERCOM_STATES,
+    icon="mdi:phone-ring",
+    value_fn=_intercom_state,
+    # Who calls, while a call rings or is under way: by name and number, and
+    # whether it is the door station ringing (ring) or anyone else.
+    attr_fn=lambda s: (
+        {
+            "caller": caller,
+            "number": s["intercom"].get("number") or "",
+            "ring": s["intercom"].get("ring") is True,
+        }
+        if (caller := s["intercom"].get("caller"))
+        else {}
+    ),
+)
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: DashboardAssistantConfigEntry,
@@ -260,6 +288,8 @@ async def async_setup_entry(
     # An OS without the license check reports no license section.
     if isinstance(coordinator.data.get("license"), dict):
         descriptions.append(LICENSE_SENSOR)
+    if isinstance(coordinator.data.get("intercom"), dict):
+        descriptions.append(INTERCOM_SENSOR)
     async_add_entities(
         DashboardAssistantSensor(coordinator, description)
         for description in descriptions

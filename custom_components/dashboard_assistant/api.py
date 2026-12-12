@@ -404,6 +404,19 @@ class DashboardAssistantClient:
             timeout=45,
         )
 
+    async def async_set_intercom(self, **changes: Any) -> dict[str, Any]:
+        """Change the intercom's settings: any of ``on``, ``registrar``,
+        ``username``, ``password``, ``door_station`` and ``door_code``. What
+        is left out stays as it is; an empty door code removes it. A new
+        account or door station restarts the device's SIP client. TLS only on
+        the device, as every request here is."""
+        return await self._request("POST", "/intercom", changes)
+
+    async def async_intercom_call(self, action: str) -> dict[str, Any]:
+        """Act on the intercom's call: ``answer``, ``hangup`` or ``door`` (send
+        the door code, during a call only). Nothing to act on is a 409."""
+        return await self._request("POST", "/intercom/call", {"action": action})
+
     async def async_open_voice_tunnel(
         self, timeout: float = 10
     ) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
