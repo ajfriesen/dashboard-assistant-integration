@@ -77,7 +77,7 @@
           "remove_license": "Frees nothing at the license server: to move a license to another device, email the support address."
         }
       },
-      "immich": {
+      "immich_server": {
         "title": "Immich screen saver",
         "description": "Photos from your Immich server as the screen saver. The device fetches them itself, with an API key you create in Immich under Account Settings → API Keys → New API Key. Tick only album.read, asset.read and asset.view, not Select all: the device only reads. The key sees the photos and albums of the user who creates it.\n\nThis device's Immich: {current}.",
         "data": {
@@ -87,7 +87,7 @@
         },
         "data_description": {
           "url": "The address the device reaches Immich at, for example http://192.168.1.20:2283.",
-          "api_key": "A key with the permissions album.read, asset.read and asset.view. The device keeps it and never shows it. Enter it again to change the album.",
+          "api_key": "A key with the permissions album.read, asset.read and asset.view. The device keeps it and never shows it. Leave it empty to keep the device's key for the same address.",
           "remove_immich": "The device forgets the address and the key."
         }
       },
@@ -95,10 +95,12 @@
         "title": "Which photos",
         "description": "Show photos from one album, or from the whole library.",
         "data": {
-          "album": "Album"
+          "album": "Album",
+          "change_immich": "Change the Immich address or API key"
         },
         "data_description": {
-          "album": "Pick a shared album to choose what goes on the wall."
+          "album": "Pick a shared album to choose what goes on the wall.",
+          "change_immich": "The device keeps its key: picking another album never needs it again."
         }
       },
       "intercom": {
@@ -132,6 +134,7 @@
       "license_rejected": "The license server refused this key: {reason}",
       "license_server_unreachable": "The device could not reach the license server. Check its internet connection and try again.",
       "immich_rejected": "Immich refused: {reason}",
+      "immich_key_needed": "Enter the API key: the device keeps one only for the address it was set up with.",
       "intercom_rejected": "The device refused these settings: {reason}"
     },
     "abort": {

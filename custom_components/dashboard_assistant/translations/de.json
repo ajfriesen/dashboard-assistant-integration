@@ -77,7 +77,7 @@
           "remove_license": "Gibt beim Lizenzserver nichts frei: Um eine Lizenz auf ein anderes Gerät zu übertragen, schreib an die Support-Adresse."
         }
       },
-      "immich": {
+      "immich_server": {
         "title": "Immich-Bildschirmschoner",
         "description": "Fotos von deinem Immich-Server als Bildschirmschoner. Das Gerät holt sie selbst, mit einem API-Schlüssel, den du in Immich unter Kontoeinstellungen → API-Schlüssel → Neuer API-Schlüssel erstellst. Hak nur album.read, asset.read und asset.view an, nicht Alles auswählen: Das Gerät liest nur. Der Schlüssel sieht die Fotos und Alben des Nutzers, der ihn erstellt.\n\nImmich auf diesem Gerät: {current}.",
         "data": {
@@ -87,7 +87,7 @@
         },
         "data_description": {
           "url": "Die Adresse, unter der das Gerät Immich erreicht, zum Beispiel http://192.168.1.20:2283.",
-          "api_key": "Ein Schlüssel mit den Berechtigungen album.read, asset.read und asset.view. Das Gerät behält ihn und zeigt ihn nie. Gib ihn erneut ein, um das Album zu ändern.",
+          "api_key": "Ein Schlüssel mit den Berechtigungen album.read, asset.read und asset.view. Das Gerät behält ihn und zeigt ihn nie. Lass das Feld leer, um den Schlüssel des Geräts für dieselbe Adresse zu behalten.",
           "remove_immich": "Das Gerät vergisst die Adresse und den Schlüssel."
         }
       },
@@ -95,10 +95,12 @@
         "title": "Welche Fotos",
         "description": "Zeige Fotos aus einem Album oder aus der ganzen Bibliothek.",
         "data": {
-          "album": "Album"
+          "album": "Album",
+          "change_immich": "Immich-Adresse oder API-Schlüssel ändern"
         },
         "data_description": {
-          "album": "Mit einem geteilten Album bestimmst du, was an der Wand erscheint."
+          "album": "Mit einem geteilten Album bestimmst du, was an der Wand erscheint.",
+          "change_immich": "Das Gerät behält seinen Schlüssel: Für ein anderes Album brauchst du ihn nie wieder."
         }
       },
       "intercom": {
@@ -132,6 +134,7 @@
       "license_rejected": "Der Lizenzserver hat diesen Schlüssel abgelehnt: {reason}",
       "license_server_unreachable": "Das Gerät hat den Lizenzserver nicht erreicht. Prüf seine Internetverbindung und versuch es noch einmal.",
       "immich_rejected": "Immich hat abgelehnt: {reason}",
+      "immich_key_needed": "Gib den API-Schlüssel ein: Das Gerät behält einen nur für die Adresse, mit der es eingerichtet wurde.",
       "intercom_rejected": "Das Gerät hat diese Einstellungen abgelehnt: {reason}"
     },
     "abort": {

@@ -59,6 +59,7 @@ from .const import (
     CONF_INTERCOM_USERNAME,
     CONF_LICENSE_KEY,
     CONF_REMOVE_DOOR_CODE,
+    CONF_CHANGE_IMMICH,
     CONF_REMOVE_IMMICH,
     CONF_REMOVE_LICENSE,
     CONF_LOCALE,
@@ -515,11 +516,12 @@ class DashboardAssistantOptionsFlow(OptionsFlow):
     async def async_step_immich(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """The Immich screen saver's server and API key.
+        """Configure → Immich screen saver.
 
-        The device talks to Immich itself and keeps the key, so the key field
-        starts empty. Next is the album, from the albums the device found with
-        this key; removing the settings is its own checkbox.
+        A device that has Immich set up opens on the album list, from the key
+        it keeps, so changing the album never asks for the key again. One that
+        has not, or whose key Immich no longer takes, opens on the server and
+        key.
         """
         entry = self.config_entry
         if entry.state is not ConfigEntryState.LOADED:
@@ -533,30 +535,64 @@ class DashboardAssistantOptionsFlow(OptionsFlow):
                 reason="immich_needs_license",
                 description_placeholders={"sponsor_url": SPONSOR_URL},
             )
+        if not immich.get("configured"):
+            return await self.async_step_immich_server()
+        return await self._async_immich_albums(str(immich.get("url") or ""), "")
 
-        errors: dict[str, str] = {}
-        placeholders = {"current": _immich_summary(immich), "reason": ""}
-        url = str(immich.get("url") or "")
+    async def _async_immich_albums(self, url: str, key: str) -> ConfigFlowResult:
+        """Ask the device for the albums and go on to pick one; an empty key
+        is the one the device keeps for this server. What Immich refuses goes
+        back to the server and key, with the reason."""
+        coordinator = self.config_entry.runtime_data
+        try:
+            albums = await coordinator.client.async_immich_albums(url, key)
+        except DashboardAssistantRejectedError as err:
+            return await self.async_step_immich_server(
+                errors={CONF_IMMICH_API_KEY: "immich_rejected"}, reason=err.reason
+            )
+        except DashboardAssistantError:
+            return await self.async_step_immich_server(
+                errors={"base": "cannot_connect"}
+            )
+        self._immich = {"url": url, "api_key": key, "albums": albums}
+        return await self.async_step_immich_album()
+
+    async def async_step_immich_server(
+        self,
+        user_input: dict[str, Any] | None = None,
+        errors: dict[str, str] | None = None,
+        reason: str = "",
+    ) -> ConfigFlowResult:
+        """The Immich screen saver's server and API key.
+
+        The device keeps the key and never reports it, so the field starts
+        empty, and left empty it keeps the device's key for the same server.
+        Next is the album; removing the settings is its own checkbox.
+        """
+        coordinator = self.config_entry.runtime_data
+        immich = coordinator.data.get("immich") or {}
+        kept = str(immich.get("url") or "") if immich.get("configured") else ""
+        errors = dict(errors or {})
+        placeholders = {"current": _immich_summary(immich), "reason": reason}
+        url = kept
         if user_input is not None:
             url = user_input.get(CONF_IMMICH_URL, "").strip().rstrip("/")
             key = "".join(user_input.get(CONF_IMMICH_API_KEY, "").split())
-            try:
-                if user_input.get(CONF_REMOVE_IMMICH):
+            if user_input.get(CONF_REMOVE_IMMICH):
+                try:
                     snapshot = await coordinator.client.async_set_immich("", "", "")
+                except DashboardAssistantError:
+                    errors["base"] = "cannot_connect"
+                else:
                     coordinator.apply_snapshot(snapshot)
                     return self.async_create_entry(data={})
-                albums = await coordinator.client.async_immich_albums(url, key)
-            except DashboardAssistantRejectedError as err:
-                errors[CONF_IMMICH_API_KEY] = "immich_rejected"
-                placeholders["reason"] = err.reason
-            except DashboardAssistantError:
-                errors["base"] = "cannot_connect"
+            elif not key and (not kept or url != kept):
+                errors[CONF_IMMICH_API_KEY] = "immich_key_needed"
             else:
-                self._immich = {"url": url, "api_key": key, "albums": albums}
-                return await self.async_step_immich_album()
+                return await self._async_immich_albums(url, key)
 
         return self.async_show_form(
-            step_id="immich",
+            step_id="immich_server",
             data_schema=vol.Schema(
                 {
                     vol.Required(CONF_IMMICH_URL, default=url): TextSelector(
@@ -575,12 +611,15 @@ class DashboardAssistantOptionsFlow(OptionsFlow):
     async def async_step_immich_album(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Which photos: one album, or the whole library."""
+        """Which photos: one album, or the whole library. A tick goes to the
+        server and key instead."""
         coordinator = self.config_entry.runtime_data
         chosen = self._immich
         errors: dict[str, str] = {}
         placeholders = {"reason": ""}
         if user_input is not None:
+            if user_input.get(CONF_CHANGE_IMMICH):
+                return await self.async_step_immich_server()
             try:
                 snapshot = await coordinator.client.async_set_immich(
                     chosen["url"], chosen["api_key"], _immich_album(user_input)
@@ -612,6 +651,7 @@ class DashboardAssistantOptionsFlow(OptionsFlow):
                             translation_key="immich_album",
                         )
                     ),
+                    vol.Optional(CONF_CHANGE_IMMICH, default=False): BooleanSelector(),
                 }
             ),
             errors=errors,

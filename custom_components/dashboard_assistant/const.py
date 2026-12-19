@@ -76,11 +76,13 @@ CONF_PAGES = "pages"
 CONF_LICENSE_KEY = "license_key"
 CONF_REMOVE_LICENSE = "remove_license"
 # Configure → Immich: the Immich server, its API key, the album (empty: the
-# whole library), and the checkbox that removes them from the device.
+# whole library), the checkbox that removes them from the device, and the
+# one on the album list that goes to the server and key.
 CONF_IMMICH_URL = "url"
 CONF_IMMICH_API_KEY = "api_key"
 CONF_IMMICH_ALBUM = "album"
 CONF_REMOVE_IMMICH = "remove_immich"
+CONF_CHANGE_IMMICH = "change_immich"
 
 # The intercom's form (Configure → Intercom): the SIP account the device
 # registers with, and the door code it sends to open the door.
