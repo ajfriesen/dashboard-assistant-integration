@@ -496,6 +496,7 @@ class DashboardAssistantClient:
         *,
         active: bool | None = None,
         name: str | None = None,
+        weather: dict[str, Any] | None = None,
         timeout: int | None = None,
         brightness: int | None = None,
     ) -> dict[str, Any]:
@@ -514,6 +515,8 @@ class DashboardAssistantClient:
             payload["timeout"] = timeout
         if brightness is not None:
             payload["brightness"] = brightness
+        if weather is not None:
+            payload["weather"] = weather
         return await self._request("POST", "/screensaver", payload)
 
     async def async_power(self, action: str) -> None:
