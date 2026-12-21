@@ -1,0 +1,12 @@
+show_doorbell:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: dashboard_assistant
+    camera_entity_id:
+      required: true
+      selector:
+        entity:
+          domain: camera

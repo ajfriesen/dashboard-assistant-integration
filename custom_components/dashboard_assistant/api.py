@@ -215,7 +215,7 @@ class DashboardAssistantClient:
         self,
         method: str,
         path: str,
-        payload: dict[str, Any] | None = None,
+        payload: dict[str, Any] | bytes | None = None,
         timeout: float = 15,
     ) -> Any:
         url = f"{self._base}{path}"
@@ -224,7 +224,8 @@ class DashboardAssistantClient:
                 method,
                 url,
                 headers=self._headers,
-                json=payload,
+                json=None if isinstance(payload, bytes) else payload,
+                data=payload if isinstance(payload, bytes) else None,
                 timeout=aiohttp.ClientTimeout(total=timeout),
                 ssl=self._ssl,
             ) as resp:
@@ -403,6 +404,17 @@ class DashboardAssistantClient:
             {"url": url, "api_key": api_key, "album": album},
             timeout=45,
         )
+
+    async def async_ring(self) -> str:
+        """Start a temporary preview, unless the device is taking a SIP call."""
+        return (await self._request("POST", "/doorbell", {}))["session"]
+
+    async def async_camera_frame(self, session: str, frame: bytes) -> bool:
+        """An expired or dismissed session must never reopen the window."""
+        result = await self._request(
+            "POST", f"/doorbell?session={session}", frame, timeout=5
+        )
+        return result["session"] == session
 
     async def async_set_intercom(self, **changes: Any) -> dict[str, Any]:
         """Change the intercom's settings: any of ``on``, ``registrar``,

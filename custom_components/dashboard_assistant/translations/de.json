@@ -1,4 +1,18 @@
 {
+  "services": {
+    "show_doorbell": {
+      "name": "Türkamera anzeigen",
+      "description": "Zeigt das Kamerabild bis zu 30 Sekunden lang auf dem Gerät an. Tippen beendet die Vorschau.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Gerät"
+        },
+        "camera_entity_id": {
+          "name": "Kamera"
+        }
+      }
+    }
+  },
   "config": {
     "flow_title": "{name}",
     "step": {

@@ -1,4 +1,18 @@
 {
+  "services": {
+    "show_doorbell": {
+      "name": "Show doorbell camera",
+      "description": "Show camera images on the device for up to 30 seconds. Tap to dismiss.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Device"
+        },
+        "camera_entity_id": {
+          "name": "Camera"
+        }
+      }
+    }
+  },
   "config": {
     "flow_title": "{name}",
     "step": {
