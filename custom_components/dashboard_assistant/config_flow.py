@@ -698,6 +698,11 @@ class DashboardAssistantOptionsFlow(OptionsFlow):
             if password := user_input.get(CONF_INTERCOM_PASSWORD, ""):
                 changes["password"] = password
             changes["door_station"] = door_station
+            if "camera_set" in intercom:
+                if user_input.get("remove_camera"):
+                    changes["camera"] = ""
+                elif camera := user_input.get("camera", "").strip():
+                    changes["camera"] = camera
             door_code = "".join(user_input.get(CONF_INTERCOM_DOOR_CODE, "").split())
             if user_input.get(CONF_REMOVE_DOOR_CODE):
                 changes["door_code"] = ""
@@ -713,6 +718,16 @@ class DashboardAssistantOptionsFlow(OptionsFlow):
             else:
                 coordinator.apply_snapshot(snapshot)
                 return self.async_create_entry(data={})
+
+        camera_fields = {}
+        if "camera_set" in intercom:
+            camera_fields[vol.Optional("camera", default="")] = TextSelector(
+                TextSelectorConfig(type=TextSelectorType.PASSWORD)
+            )
+            if intercom["camera_set"]:
+                camera_fields[vol.Optional("remove_camera", default=False)] = (
+                    BooleanSelector()
+                )
 
         return self.async_show_form(
             step_id="intercom",
@@ -730,6 +745,7 @@ class DashboardAssistantOptionsFlow(OptionsFlow):
                     vol.Optional(
                         CONF_INTERCOM_DOOR_STATION, default=door_station
                     ): TextSelector(),
+                    **camera_fields,
                     vol.Optional(CONF_INTERCOM_DOOR_CODE, default=""): TextSelector(
                         TextSelectorConfig(type=TextSelectorType.PASSWORD)
                     ),

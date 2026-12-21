@@ -587,3 +587,25 @@ async def test_settings_the_device_refuses_show_why(
     assert result["description_placeholders"]["reason"] == (
         "bad request: a door code is digits, *, # and A–D only"
     )
+
+
+@pytest.mark.parametrize("remove", [False, True])
+async def test_door_camera(hass, aioclient_mock, device_info, device_state, remove):
+    state = with_intercom(device_state, camera_set=remove)
+    entry = await _setup(hass, aioclient_mock, device_info, state)
+    _answers(aioclient_mock, "/intercom", state)
+    result = await _open(hass, entry)
+    camera = "rtsp://door:8554/front"
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {
+            "registrar": "fritz.box",
+            "username": "dashboard",
+            "door_station": "11",
+            **({"remove_camera": True} if remove else {"camera": camera}),
+        },
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert _writes(aioclient_mock, "/intercom")[-1]["camera"] == (
+        "" if remove else camera
+    )
