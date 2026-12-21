@@ -52,7 +52,13 @@ from .const import (
     CONF_IMMICH_ALBUM,
     CONF_IMMICH_API_KEY,
     CONF_IMMICH_URL,
+    CONF_INTERCOM_DOOR_CODE,
+    CONF_INTERCOM_DOOR_STATION,
+    CONF_INTERCOM_PASSWORD,
+    CONF_INTERCOM_REGISTRAR,
+    CONF_INTERCOM_USERNAME,
     CONF_LICENSE_KEY,
+    CONF_REMOVE_DOOR_CODE,
     CONF_REMOVE_IMMICH,
     CONF_REMOVE_LICENSE,
     CONF_LOCALE,
@@ -290,6 +296,8 @@ class DashboardAssistantOptionsFlow(OptionsFlow):
             menu.append("license")
         if isinstance(data.get("immich"), dict):
             menu.append("immich")
+        if isinstance(data.get("intercom"), dict):
+            menu.append("intercom")
         if menu == ["pages"]:
             return await self.async_step_pages()
         return self.async_show_menu(step_id="init", menu_options=menu)
@@ -610,6 +618,106 @@ class DashboardAssistantOptionsFlow(OptionsFlow):
             description_placeholders=placeholders,
         )
 
+    async def async_step_intercom(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """The intercom's SIP account, the door station and the code that
+        opens the door.
+
+        The door station is its number as the registrar presents it: its
+        calls are rings, everyone else's just calls, which never open the
+        door. Unlike the secrets it is always sent, so an empty one clears it.
+        The device keeps the password and the door code and never reports
+        them, so those fields start empty and an empty one changes nothing;
+        removing the door code is its own checkbox. The device checks the
+        values before it keeps any of them and says what it refused.
+        """
+        entry = self.config_entry
+        if entry.state is not ConfigEntryState.LOADED:
+            return self.async_abort(reason="device_unavailable")
+        coordinator = entry.runtime_data
+        intercom = coordinator.data.get("intercom")
+        if not isinstance(intercom, dict):
+            return self.async_abort(reason="intercom_unavailable")
+        if not intercom.get("licensed"):
+            return self.async_abort(
+                reason="intercom_needs_license",
+                description_placeholders={"sponsor_url": SPONSOR_URL},
+            )
+
+        errors: dict[str, str] = {}
+        placeholders = {"current": _intercom_summary(intercom), "reason": ""}
+        registrar = str(intercom.get("registrar") or "")
+        username = str(intercom.get("username") or "")
+        door_station = str(intercom.get("door_station") or "")
+        if user_input is not None:
+            registrar = user_input.get(CONF_INTERCOM_REGISTRAR, "").strip()
+            username = user_input.get(CONF_INTERCOM_USERNAME, "").strip()
+            door_station = user_input.get(CONF_INTERCOM_DOOR_STATION, "").strip()
+            changes: dict[str, Any] = {"registrar": registrar, "username": username}
+            if password := user_input.get(CONF_INTERCOM_PASSWORD, ""):
+                changes["password"] = password
+            changes["door_station"] = door_station
+            if "camera_set" in intercom:
+                if user_input.get("remove_camera"):
+                    changes["camera"] = ""
+                elif camera := user_input.get("camera", "").strip():
+                    changes["camera"] = camera
+            door_code = "".join(user_input.get(CONF_INTERCOM_DOOR_CODE, "").split())
+            if user_input.get(CONF_REMOVE_DOOR_CODE):
+                changes["door_code"] = ""
+            elif door_code:
+                changes["door_code"] = door_code
+            try:
+                snapshot = await coordinator.client.async_set_intercom(**changes)
+            except DashboardAssistantRejectedError as err:
+                errors["base"] = "intercom_rejected"
+                placeholders["reason"] = err.reason
+            except DashboardAssistantError:
+                errors["base"] = "cannot_connect"
+            else:
+                coordinator.apply_snapshot(snapshot)
+                return self.async_create_entry(data={})
+
+        camera_fields = {}
+        if "camera_set" in intercom:
+            camera_fields[vol.Optional("camera", default="")] = TextSelector(
+                TextSelectorConfig(type=TextSelectorType.PASSWORD)
+            )
+            if intercom["camera_set"]:
+                camera_fields[vol.Optional("remove_camera", default=False)] = (
+                    BooleanSelector()
+                )
+
+        return self.async_show_form(
+            step_id="intercom",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(
+                        CONF_INTERCOM_REGISTRAR, default=registrar
+                    ): TextSelector(),
+                    vol.Required(
+                        CONF_INTERCOM_USERNAME, default=username
+                    ): TextSelector(),
+                    vol.Optional(CONF_INTERCOM_PASSWORD, default=""): TextSelector(
+                        TextSelectorConfig(type=TextSelectorType.PASSWORD)
+                    ),
+                    vol.Optional(
+                        CONF_INTERCOM_DOOR_STATION, default=door_station
+                    ): TextSelector(),
+                    **camera_fields,
+                    vol.Optional(CONF_INTERCOM_DOOR_CODE, default=""): TextSelector(
+                        TextSelectorConfig(type=TextSelectorType.PASSWORD)
+                    ),
+                    vol.Optional(
+                        CONF_REMOVE_DOOR_CODE, default=False
+                    ): BooleanSelector(),
+                }
+            ),
+            errors=errors,
+            description_placeholders=placeholders,
+        )
+
 
 # Where a license is bought; a placeholder, since hassfest refuses URLs in
 # strings.json.
@@ -638,13 +746,26 @@ def _immich_summary(immich: dict[str, Any]) -> str:
     )
 
 
+def _intercom_summary(intercom: dict[str, Any]) -> str:
+    """What the form says about the device's SIP account: never the password
+    or the door code."""
+    registrar = intercom.get("registrar")
+    username = intercom.get("username")
+    if not registrar or not username:
+        return "none"
+    station = intercom.get("door_station")
+    station = f"door station {station}" if station else "no door station"
+    door = "door code set" if intercom.get("door_code_set") else "no door code"
+    return f"{username} at {registrar}, {station}, {door}"
+
+
 def _license_summary(license: dict[str, Any]) -> str:
     """What the form says about the device's license: never the whole key."""
     if not license.get("key_set"):
         return "none"
     summary = f"key ending in {license.get('key') or '?'}"
     valid_until = str(license.get("valid_until") or "")
-    if license.get("features") and valid_until:
+    if license.get("licensed") and valid_until:
         return f"{summary}, valid until {valid_until[:10]}"
     if license.get("last_error"):
         return f"{summary}, not valid: {license['last_error']}"

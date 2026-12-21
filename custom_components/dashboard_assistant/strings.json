@@ -1,4 +1,18 @@
 {
+  "services": {
+    "show_doorbell": {
+      "name": "Show doorbell camera",
+      "description": "Show camera images on the device for up to 30 seconds. Tap to dismiss.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Device"
+        },
+        "camera_entity_id": {
+          "name": "Camera"
+        }
+      }
+    }
+  },
   "config": {
     "flow_title": "{name}",
     "step": {
@@ -39,7 +53,8 @@
           "pages": "Pages",
           "region": "Time zone and language",
           "license": "License",
-          "immich": "Immich screen saver"
+          "immich": "Immich screen saver",
+          "intercom": "Intercom"
         }
       },
       "pages": {
@@ -78,7 +93,7 @@
       },
       "immich": {
         "title": "Immich screen saver",
-        "description": "Photos from your Immich server as the screen saver. The device fetches them itself with an API key from Immich (Account settings → API keys); it needs the permissions album.read, asset.read and asset.view.\n\nThis device's Immich: {current}.",
+        "description": "Photos from your Immich server as the screen saver. The device fetches them itself, with an API key you create in Immich under Account Settings → API Keys → New API Key. Tick only album.read, asset.read and asset.view, not Select all: the device only reads. The key sees the photos and albums of the user who creates it.\n\nThis device's Immich: {current}.",
         "data": {
           "url": "Immich address",
           "api_key": "API key",
@@ -86,7 +101,7 @@
         },
         "data_description": {
           "url": "The address the device reaches Immich at, for example http://192.168.1.20:2283.",
-          "api_key": "The device keeps the key and never shows it. Enter it again to change the album.",
+          "api_key": "A key with the permissions album.read, asset.read and asset.view. The device keeps it and never shows it. Enter it again to change the album.",
           "remove_immich": "The device forgets the address and the key."
         }
       },
@@ -99,6 +114,30 @@
         "data_description": {
           "album": "Pick a shared album to choose what goes on the wall."
         }
+      },
+      "intercom": {
+        "title": "Intercom",
+        "description": "The device as the indoor station of your SIP door intercom: it registers with your registrar, rings when the door station calls, and opens the door with the door code. Set up an IP telephone for it at the registrar (on a Fritz!Box, a new telephony device of the type IP telephone) and enter its account here. Calls from anyone else, such as another phone at the same registrar, ring the device too, but never open the door.\n\nThis device's account: {current}.",
+        "data": {
+          "registrar": "Registrar",
+          "username": "User name",
+          "password": "Password",
+          "door_station": "Door station number",
+          "camera": "Door camera (RTSP URL)",
+          "remove_camera": "Remove door camera",
+          "door_code": "Door code",
+          "remove_door_code": "Remove the door code"
+        },
+        "data_description": {
+          "registrar": "The address of your registrar, for example fritz.box or 192.168.178.1.",
+          "username": "The IP telephone's user name at the registrar.",
+          "password": "The device keeps it and never shows it. Leave it empty to keep the one the device has.",
+          "door_station": "The number your door station calls from, as the registrar shows it: on a Fritz!Box, the door station's internal number. Its calls ring as the door; everyone else's are calls, which never get the door code. Not sure? Ring at the door: the Call event shows the number it came from. Empty, no call opens the door.",
+          "camera": "Optional local RTSP stream over TCP, e.g. rtsp://camera:8554/front. Leave blank to keep the current address.",
+          "remove_camera": "Keep door calls audio only.",
+          "door_code": "The digits the door station opens the door for, sent during a call (0–9, *, #, A–D). Leave it empty to keep the one the device has.",
+          "remove_door_code": "Without a door code, Open door does nothing."
+        }
       }
     },
     "error": {
@@ -110,14 +149,17 @@
       "region_rejected": "The device does not support this time zone or language. Pick another.",
       "license_rejected": "The license server refused this key: {reason}",
       "license_server_unreachable": "The device could not reach the license server. Check its internet connection and try again.",
-      "immich_rejected": "Immich refused: {reason}"
+      "immich_rejected": "Immich refused: {reason}",
+      "intercom_rejected": "The device refused these settings: {reason}"
     },
     "abort": {
       "device_unavailable": "The device is not connected, so its settings cannot be shown. Try again once it is back online.",
       "region_unavailable": "The device no longer reports a time zone and language, so they cannot be changed. Its OS may have been rolled back to an older version.",
       "license_unavailable": "The device no longer reports a license. Its OS may have been rolled back to an older version.",
       "immich_needs_license": "The Immich screen saver needs a license for this device. Get one at {sponsor_url} and enter the key under Configure → License.",
-      "immich_unavailable": "The device no longer reports an Immich screen saver. Its OS may have been rolled back to an older version."
+      "immich_unavailable": "The device no longer reports an Immich screen saver. Its OS may have been rolled back to an older version.",
+      "intercom_needs_license": "The intercom needs a license for this device. Get one at {sponsor_url} and enter the key under Configure → License.",
+      "intercom_unavailable": "The device no longer reports an intercom. Its OS may have been rolled back to an older version."
     }
   },
   "selector": {
@@ -152,6 +194,12 @@
     },
     "voice_needs_license": {
       "message": "The voice assistant needs a license for this device. Enter your license key under Settings → Devices & services → Dashboard Assistant → Configure → License."
+    },
+    "intercom_needs_license": {
+      "message": "The intercom needs a license for this device. Enter your license key under Settings → Devices & services → Dashboard Assistant → Configure → License."
+    },
+    "intercom_not_now": {
+      "message": "There is no call at the intercom to act on right now. ({reason})"
     }
   },
   "entity": {
@@ -187,6 +235,37 @@
       },
       "take_screenshot": {
         "name": "Take screenshot"
+      },
+      "answer_call": {
+        "name": "Answer call"
+      },
+      "hang_up": {
+        "name": "Hang up"
+      },
+      "open_door": {
+        "name": "Open door"
+      }
+    },
+    "event": {
+      "ring": {
+        "name": "Ring",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "ring": "Ring"
+            }
+          }
+        }
+      },
+      "call": {
+        "name": "Call",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "call": "Call"
+            }
+          }
+        }
       }
     },
     "image": {
@@ -331,6 +410,19 @@
       },
       "zram_used": {
         "name": "Zram used"
+      },
+      "intercom_status": {
+        "name": "Intercom status",
+        "state": {
+          "off": "Off",
+          "unlicensed": "Not licensed",
+          "unconfigured": "No account",
+          "unregistered": "Not registered",
+          "idle": "Idle",
+          "ringing": "Ringing",
+          "in_call": "In a call",
+          "error": "Error"
+        }
       }
     },
     "switch": {
@@ -351,6 +443,9 @@
       },
       "voice": {
         "name": "Voice assistant"
+      },
+      "intercom": {
+        "name": "Intercom"
       }
     },
     "update": {
