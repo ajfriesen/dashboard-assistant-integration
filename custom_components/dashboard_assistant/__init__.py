@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import asyncio
+from datetime import timedelta
+import math
 
 from homeassistant.auth import EVENT_USER_UPDATED
 from homeassistant.const import (
@@ -16,6 +18,7 @@ from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryError, ConfigEntryNotReady
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.event import async_track_time_interval
 
 from .api import (
     DashboardAssistantAuthError,
@@ -118,6 +121,8 @@ async def async_setup_entry(
     coordinator.start_stream()
 
     entry.runtime_data = coordinator
+    if "weather" in (coordinator.data.get("screensaver") or {}).get("options", []):
+        _setup_weather(hass, entry)
 
     # An entry made before 1.3 kept the device's home as an option; it is now
     # the first page. Before the login below, which for an older device
@@ -258,3 +263,48 @@ async def async_remove_entry(
 ) -> None:
     """Delete the auto-created kiosk user when the integration is removed."""
     await async_deprovision_kiosk_login(hass, entry)
+
+
+def _weather(hass: HomeAssistant) -> dict:
+    """Prefer Home Assistant's default weather entity, then a stable fallback."""
+    states = sorted(
+        hass.states.async_all("weather"),
+        key=lambda s: (s.entity_id != "weather.forecast_home", s.entity_id),
+    )
+    for state in states:
+        temperature = state.attributes.get("temperature")
+        unit = state.attributes.get("temperature_unit")
+        if (
+            state.state not in ("unknown", "unavailable")
+            and isinstance(temperature, (int, float))
+            and math.isfinite(temperature)
+            and unit
+        ):
+            return {"condition": state.state, "temperature": temperature, "unit": unit}
+    return {}
+
+
+def _setup_weather(hass: HomeAssistant, entry: DashboardAssistantConfigEntry) -> None:
+    """Send current conditions on selection and refresh while selected."""
+    coordinator = entry.runtime_data
+    selected = False
+
+    async def push(_now=None) -> None:
+        if selected and coordinator.last_update_success:
+            try:
+                await coordinator.client.async_set_screensaver(weather=_weather(hass))
+            except DashboardAssistantError:
+                LOGGER.debug("Could not refresh weather, retrying next minute")
+
+    @callback
+    def changed() -> None:
+        nonlocal selected
+        active = (coordinator.data.get("screensaver") or {}).get("current") == "weather"
+        was_selected = selected
+        selected = active
+        if active and not was_selected:
+            entry.async_create_task(hass, push(), "dashboard_assistant_weather")
+
+    entry.async_on_unload(coordinator.async_add_listener(changed))
+    entry.async_on_unload(async_track_time_interval(hass, push, timedelta(minutes=1)))
+    changed()
