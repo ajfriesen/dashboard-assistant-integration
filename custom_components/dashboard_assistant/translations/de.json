@@ -1,4 +1,18 @@
 {
+  "services": {
+    "show_doorbell": {
+      "name": "Türkamera anzeigen",
+      "description": "Zeigt das Kamerabild bis zu 30 Sekunden lang auf dem Gerät an. Tippen beendet die Vorschau.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Gerät"
+        },
+        "camera_entity_id": {
+          "name": "Kamera"
+        }
+      }
+    }
+  },
   "config": {
     "flow_title": "{name}",
     "step": {
@@ -39,7 +53,8 @@
           "pages": "Seiten",
           "region": "Zeitzone und Sprache",
           "license": "Lizenz",
-          "immich": "Immich-Bildschirmschoner"
+          "immich": "Immich-Bildschirmschoner",
+          "intercom": "Gegensprechanlage"
         }
       },
       "pages": {
@@ -78,7 +93,7 @@
       },
       "immich": {
         "title": "Immich-Bildschirmschoner",
-        "description": "Fotos von deinem Immich-Server als Bildschirmschoner. Das Gerät holt sie selbst, mit einem API-Schlüssel aus Immich (Kontoeinstellungen → API-Schlüssel); er braucht die Berechtigungen album.read, asset.read und asset.view.\n\nImmich auf diesem Gerät: {current}.",
+        "description": "Fotos von deinem Immich-Server als Bildschirmschoner. Das Gerät holt sie selbst, mit einem API-Schlüssel, den du in Immich unter Kontoeinstellungen → API-Schlüssel → Neuer API-Schlüssel erstellst. Hak nur album.read, asset.read und asset.view an, nicht Alles auswählen: Das Gerät liest nur. Der Schlüssel sieht die Fotos und Alben des Nutzers, der ihn erstellt.\n\nImmich auf diesem Gerät: {current}.",
         "data": {
           "url": "Immich-Adresse",
           "api_key": "API-Schlüssel",
@@ -86,7 +101,7 @@
         },
         "data_description": {
           "url": "Die Adresse, unter der das Gerät Immich erreicht, zum Beispiel http://192.168.1.20:2283.",
-          "api_key": "Das Gerät behält den Schlüssel und zeigt ihn nie. Gib ihn erneut ein, um das Album zu ändern.",
+          "api_key": "Ein Schlüssel mit den Berechtigungen album.read, asset.read und asset.view. Das Gerät behält ihn und zeigt ihn nie. Gib ihn erneut ein, um das Album zu ändern.",
           "remove_immich": "Das Gerät vergisst die Adresse und den Schlüssel."
         }
       },
@@ -99,6 +114,30 @@
         "data_description": {
           "album": "Mit einem geteilten Album bestimmst du, was an der Wand erscheint."
         }
+      },
+      "intercom": {
+        "title": "Gegensprechanlage",
+        "description": "Das Gerät als Innenstation deiner SIP-Türsprechanlage: Es meldet sich bei deinem Registrar an, klingelt, wenn die Türstation anruft, und öffnet die Tür mit dem Türcode. Richte dafür beim Registrar ein IP-Telefon ein (in einer Fritz!Box ein neues Telefoniegerät vom Typ IP-Telefon) und trag sein Konto hier ein. Anrufe von anderen, etwa von einem anderen Telefon am selben Registrar, klingeln auch, öffnen aber nie die Tür.\n\nKonto dieses Geräts: {current}.",
+        "data": {
+          "registrar": "Registrar",
+          "username": "Benutzername",
+          "password": "Passwort",
+          "door_station": "Nummer der Türstation",
+          "camera": "Türkamera (RTSP-URL)",
+          "remove_camera": "Türkamera entfernen",
+          "door_code": "Türcode",
+          "remove_door_code": "Türcode entfernen"
+        },
+        "data_description": {
+          "registrar": "Die Adresse deines Registrars, zum Beispiel fritz.box oder 192.168.178.1.",
+          "username": "Der Benutzername des IP-Telefons beim Registrar.",
+          "password": "Das Gerät behält es und zeigt es nie. Lass es leer, um das bisherige zu behalten.",
+          "door_station": "Die Nummer, von der deine Türstation anruft, wie der Registrar sie zeigt: in einer Fritz!Box die interne Nummer der Türstation. Ihre Anrufe klingeln als Tür; alle anderen sind Anrufe, die nie den Türcode bekommen. Nicht sicher? Klingel an der Tür: Das Ereignis „Anruf“ zeigt die Nummer, von der er kam. Leer öffnet kein Anruf die Tür.",
+          "camera": "Optionaler lokaler RTSP-Stream über TCP, z. B. rtsp://kamera:8554/eingang. Leer lassen, um die bisherige Adresse zu behalten.",
+          "remove_camera": "Bei einem Klingeln nur den Anruf anzeigen.",
+          "door_code": "Die Ziffern, für die die Türstation die Tür öffnet, gesendet während eines Gesprächs (0–9, *, #, A–D). Lass es leer, um den bisherigen zu behalten.",
+          "remove_door_code": "Ohne Türcode tut „Tür öffnen“ nichts."
+        }
       }
     },
     "error": {
@@ -110,14 +149,17 @@
       "region_rejected": "Das Gerät unterstützt diese Zeitzone oder Sprache nicht. Wähl eine andere.",
       "license_rejected": "Der Lizenzserver hat diesen Schlüssel abgelehnt: {reason}",
       "license_server_unreachable": "Das Gerät hat den Lizenzserver nicht erreicht. Prüf seine Internetverbindung und versuch es noch einmal.",
-      "immich_rejected": "Immich hat abgelehnt: {reason}"
+      "immich_rejected": "Immich hat abgelehnt: {reason}",
+      "intercom_rejected": "Das Gerät hat diese Einstellungen abgelehnt: {reason}"
     },
     "abort": {
       "device_unavailable": "Das Gerät ist nicht verbunden, daher lassen sich seine Einstellungen nicht anzeigen. Versuch es noch einmal, sobald es wieder online ist.",
       "region_unavailable": "Das Gerät meldet keine Zeitzone und Sprache mehr, daher lassen sie sich nicht ändern. Vielleicht wurde sein Betriebssystem auf eine ältere Version zurückgesetzt.",
       "license_unavailable": "Das Gerät meldet keine Lizenz mehr. Vielleicht wurde sein Betriebssystem auf eine ältere Version zurückgesetzt.",
       "immich_needs_license": "Der Immich-Bildschirmschoner braucht eine Lizenz für dieses Gerät. Hol dir eine unter {sponsor_url} und gib den Schlüssel unter Konfigurieren → Lizenz ein.",
-      "immich_unavailable": "Das Gerät meldet keinen Immich-Bildschirmschoner mehr. Vielleicht wurde sein Betriebssystem auf eine ältere Version zurückgesetzt."
+      "immich_unavailable": "Das Gerät meldet keinen Immich-Bildschirmschoner mehr. Vielleicht wurde sein Betriebssystem auf eine ältere Version zurückgesetzt.",
+      "intercom_needs_license": "Die Gegensprechanlage braucht eine Lizenz für dieses Gerät. Hol dir eine unter {sponsor_url} und gib den Schlüssel unter Konfigurieren → Lizenz ein.",
+      "intercom_unavailable": "Das Gerät meldet keine Gegensprechanlage mehr. Vielleicht wurde sein Betriebssystem auf eine ältere Version zurückgesetzt."
     }
   },
   "selector": {
@@ -152,6 +194,12 @@
     },
     "voice_needs_license": {
       "message": "Der Sprachassistent braucht eine Lizenz für dieses Gerät. Gib deinen Lizenzschlüssel unter Einstellungen → Geräte & Dienste → Dashboard Assistant → Konfigurieren → Lizenz ein."
+    },
+    "intercom_needs_license": {
+      "message": "Die Gegensprechanlage braucht eine Lizenz für dieses Gerät. Gib deinen Lizenzschlüssel unter Einstellungen → Geräte & Dienste → Dashboard Assistant → Konfigurieren → Lizenz ein."
+    },
+    "intercom_not_now": {
+      "message": "Gerade gibt es an der Gegensprechanlage kein Gespräch, auf das sich das beziehen könnte. ({reason})"
     }
   },
   "entity": {
@@ -187,6 +235,37 @@
       },
       "take_screenshot": {
         "name": "Screenshot aufnehmen"
+      },
+      "answer_call": {
+        "name": "Anruf annehmen"
+      },
+      "hang_up": {
+        "name": "Auflegen"
+      },
+      "open_door": {
+        "name": "Tür öffnen"
+      }
+    },
+    "event": {
+      "ring": {
+        "name": "Klingeln",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "ring": "Klingeln"
+            }
+          }
+        }
+      },
+      "call": {
+        "name": "Anruf",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "call": "Anruf"
+            }
+          }
+        }
       }
     },
     "image": {
@@ -331,6 +410,19 @@
       },
       "zram_used": {
         "name": "Zram belegt"
+      },
+      "intercom_status": {
+        "name": "Status der Gegensprechanlage",
+        "state": {
+          "off": "Aus",
+          "unlicensed": "Nicht lizenziert",
+          "unconfigured": "Kein Konto",
+          "unregistered": "Nicht angemeldet",
+          "idle": "Bereit",
+          "ringing": "Klingelt",
+          "in_call": "Im Gespräch",
+          "error": "Fehler"
+        }
       }
     },
     "switch": {
@@ -351,6 +443,9 @@
       },
       "voice": {
         "name": "Sprachassistent"
+      },
+      "intercom": {
+        "name": "Gegensprechanlage"
       }
     },
     "update": {

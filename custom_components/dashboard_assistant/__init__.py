@@ -35,6 +35,7 @@ from .coordinator import (
     DashboardAssistantConfigEntry,
     DashboardAssistantCoordinator,
 )
+from .doorbell import setup_doorbell
 from .provision import (
     async_apply_legacy_home,
     async_deprovision_kiosk_login,
@@ -48,6 +49,7 @@ PLATFORMS: list[Platform] = [
     Platform.ASSIST_SATELLITE,
     Platform.BINARY_SENSOR,
     Platform.BUTTON,
+    Platform.EVENT,
     Platform.IMAGE,
     Platform.LIGHT,
     Platform.NUMBER,
@@ -82,6 +84,12 @@ async def async_migrate_entry(
             minor_version=3,
         )
         LOGGER.debug("Migrated entry %s to 1.3", entry.entry_id)
+    return True
+
+
+async def async_setup(hass: HomeAssistant, config: dict) -> bool:
+    """Register actions once for all devices."""
+    setup_doorbell(hass)
     return True
 
 

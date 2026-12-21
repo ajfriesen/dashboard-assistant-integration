@@ -23,6 +23,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.typing import StateType
 
+from .const import INTERCOM_STATES
 from .coordinator import DashboardAssistantConfigEntry, DashboardAssistantCoordinator
 from .entity import DashboardAssistantEntity
 
@@ -207,12 +208,12 @@ TEMPERATURE_SENSOR = DashboardAssistantSensorDescription(
 
 
 def _license_state(s: dict[str, Any]) -> str:
-    """none: no key; active: the license server granted features; inactive: a
-    key the license server refused, or whose grant ran out."""
+    """none: no key; active: the device is licensed; inactive: a key the
+    license server refused, or whose grant ran out."""
     license = s["license"]
     if not license.get("key_set"):
         return "none"
-    return "active" if license.get("features") else "inactive"
+    return "active" if license.get("licensed") else "inactive"
 
 
 LICENSE_SENSOR = DashboardAssistantSensorDescription(
@@ -226,9 +227,36 @@ LICENSE_SENSOR = DashboardAssistantSensorDescription(
     # The snapshot's license section as it is: only the key's last characters.
     attr_fn=lambda s: {
         k: v
-        for k in ("key", "features", "valid_until", "checked_at", "last_error")
+        for k in ("key", "licensed", "valid_until", "checked_at", "last_error")
         if (v := s["license"].get(k)) not in (None, "")
     },
+)
+
+
+def _intercom_state(s: dict[str, Any]) -> str | None:
+    """The intercom's status; a state a newer OS added is unknown here."""
+    state = s["intercom"].get("state")
+    return state if state in INTERCOM_STATES else None
+
+
+INTERCOM_SENSOR = DashboardAssistantSensorDescription(
+    key="intercom_status",
+    translation_key="intercom_status",
+    device_class=SensorDeviceClass.ENUM,
+    options=INTERCOM_STATES,
+    icon="mdi:phone-ring",
+    value_fn=_intercom_state,
+    # Who calls, while a call rings or is under way: by name and number, and
+    # whether it is the door station ringing (ring) or anyone else.
+    attr_fn=lambda s: (
+        {
+            "caller": caller,
+            "number": s["intercom"].get("number") or "",
+            "ring": s["intercom"].get("ring") is True,
+        }
+        if (caller := s["intercom"].get("caller"))
+        else {}
+    ),
 )
 
 
@@ -253,6 +281,8 @@ async def async_setup_entry(
     # An OS without the license check reports no license section.
     if isinstance(coordinator.data.get("license"), dict):
         descriptions.append(LICENSE_SENSOR)
+    if isinstance(coordinator.data.get("intercom"), dict):
+        descriptions.append(INTERCOM_SENSOR)
     async_add_entities(
         DashboardAssistantSensor(coordinator, description)
         for description in descriptions
