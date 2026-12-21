@@ -353,6 +353,40 @@ class DashboardAssistantClient:
     async def async_set_sendspin(self, on: bool) -> dict[str, Any]:
         return await self._request("POST", "/sendspin", {"on": on})
 
+    async def async_set_bluetooth(self, on: bool) -> dict[str, Any]:
+        """Turn the Bluetooth proxy on or off."""
+        return await self._request("POST", "/bluetooth", {"on": on})
+
+    async def async_stream_advertisements(
+        self,
+    ) -> AsyncIterator[tuple[str, dict[str, Any]]]:
+        """Yield the Bluetooth proxy's stream as (event, data) until it ends:
+        ``adapter`` first, naming the adapter's address, then one plain event
+        per advertisement."""
+        async with self._session.get(
+            f"{self._base}/bluetooth/advertisements",
+            headers={**self._headers, "Accept": "text/event-stream"},
+            timeout=aiohttp.ClientTimeout(total=None, sock_connect=10, sock_read=60),
+            ssl=self._ssl,
+        ) as resp:
+            if resp.status == 401:
+                raise DashboardAssistantAuthError("invalid API token")
+            resp.raise_for_status()
+            event = ""
+            async for raw in resp.content:
+                line = raw.decode("utf-8", "replace").rstrip("\r\n")
+                if not line:
+                    event = ""
+                elif line.startswith("event:"):
+                    event = line[len("event:") :].strip()
+                elif line.startswith("data:"):
+                    try:
+                        data = json.loads(line[len("data:") :])
+                    except json.JSONDecodeError:
+                        LOGGER.debug("dropping malformed advertisement: %s", line)
+                        continue
+                    yield event, data
+
     async def async_set_voice(
         self,
         *,

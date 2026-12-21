@@ -305,6 +305,9 @@
       "screen_saver": {
         "name": "Bildschirmschoner"
       },
+      "bluetooth_proxy": {
+        "name": "Bluetooth-Proxy"
+      },
       "sendspin_player": {
         "name": "Sendspin-Player"
       },

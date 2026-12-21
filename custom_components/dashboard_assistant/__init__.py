@@ -31,6 +31,7 @@ from .const import (
     HA_DEFAULT_PAGE,
     LOGGER,
 )
+from .bluetooth import BluetoothProxy
 from .coordinator import (
     DashboardAssistantConfigEntry,
     DashboardAssistantCoordinator,
@@ -131,6 +132,14 @@ async def async_setup_entry(
         )
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
+    # After the platforms, so the device is registered and Home Assistant
+    # lists the proxy's scanner under it.
+    if coordinator.info.get("has_bluetooth_proxy"):
+        proxy = BluetoothProxy(hass, entry)
+        entry.async_on_unload(proxy.async_stop)
+        entry.async_on_unload(coordinator.async_add_listener(proxy.async_update))
+        proxy.async_update()
 
     # The voice assistant's echo cancellation happens on the microphone board,
     # so it only works when replies and music play through that same board.

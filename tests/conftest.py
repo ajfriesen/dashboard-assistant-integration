@@ -53,6 +53,13 @@ def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
 
 
 @pytest.fixture(autouse=True)
+def auto_mock_bluetooth(mock_bluetooth: None) -> None:
+    """Home Assistant's Bluetooth integration, which the Bluetooth proxy needs,
+    without the host's Bluetooth: it would look for adapters over D-Bus."""
+    return
+
+
+@pytest.fixture(autouse=True)
 async def homeassistant_core(hass: HomeAssistant) -> None:
     """Home Assistant's core integration, always there in a running Home
     Assistant; the voice assistant's dependencies (conversation, through

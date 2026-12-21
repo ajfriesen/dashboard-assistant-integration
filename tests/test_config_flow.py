@@ -386,7 +386,9 @@ async def test_a_rejected_token_stops_the_entry_without_asking_for_one(
     entry = await _setup_against(hass, aioclient_mock, {"status": 401})
 
     assert entry.state is ConfigEntryState.SETUP_ERROR
-    assert hass.config_entries.flow.async_progress() == []
+    # No flow of ours asks for a new token. (Home Assistant's Bluetooth
+    # integration, which this one needs, offers the test's fake adapter.)
+    assert hass.config_entries.flow.async_progress_by_handler(DOMAIN) == []
 
 
 async def test_a_changed_certificate_stops_the_entry_without_asking_for_a_token(
@@ -399,4 +401,6 @@ async def test_a_changed_certificate_stops_the_entry_without_asking_for_a_token(
     )
 
     assert entry.state is ConfigEntryState.SETUP_ERROR
-    assert hass.config_entries.flow.async_progress() == []
+    # No flow of ours asks for a new token. (Home Assistant's Bluetooth
+    # integration, which this one needs, offers the test's fake adapter.)
+    assert hass.config_entries.flow.async_progress_by_handler(DOMAIN) == []
