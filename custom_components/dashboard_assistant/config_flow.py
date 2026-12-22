@@ -55,6 +55,7 @@ from .const import (
     CONF_INTERCOM_DOOR_CODE,
     CONF_INTERCOM_DOOR_STATION,
     CONF_INTERCOM_PASSWORD,
+    CONF_INTERCOM_QUICK_DIAL,
     CONF_INTERCOM_REGISTRAR,
     CONF_INTERCOM_USERNAME,
     CONF_LICENSE_KEY,
@@ -686,7 +687,11 @@ class DashboardAssistantOptionsFlow(OptionsFlow):
             )
 
         errors: dict[str, str] = {}
-        placeholders = {"current": _intercom_summary(intercom), "reason": ""}
+        placeholders = {
+            "current": _intercom_summary(intercom),
+            "reason": "",
+            "line": "",
+        }
         registrar = str(intercom.get("registrar") or "")
         username = str(intercom.get("username") or "")
         door_station = str(intercom.get("door_station") or "")
@@ -698,6 +703,16 @@ class DashboardAssistantOptionsFlow(OptionsFlow):
             if password := user_input.get(CONF_INTERCOM_PASSWORD, ""):
                 changes["password"] = password
             changes["door_station"] = door_station
+            if "quick_dial" in intercom:
+                quick_dial_text = user_input.get(CONF_INTERCOM_QUICK_DIAL, "")
+                try:
+                    quick_dial = parse_quick_dial(quick_dial_text)
+                except ValueError as err:
+                    errors[CONF_INTERCOM_QUICK_DIAL] = "quick_dial_invalid"
+                    placeholders["line"] = str(err.args[0])
+                else:
+                    if quick_dial != intercom["quick_dial"]:
+                        changes["quick_dial"] = quick_dial
             if "camera_set" in intercom:
                 if user_input.get("remove_camera"):
                     changes["camera"] = ""
@@ -708,18 +723,28 @@ class DashboardAssistantOptionsFlow(OptionsFlow):
                 changes["door_code"] = ""
             elif door_code:
                 changes["door_code"] = door_code
-            try:
-                snapshot = await coordinator.client.async_set_intercom(**changes)
-            except DashboardAssistantRejectedError as err:
-                errors["base"] = "intercom_rejected"
-                placeholders["reason"] = err.reason
-            except DashboardAssistantError:
-                errors["base"] = "cannot_connect"
-            else:
-                coordinator.apply_snapshot(snapshot)
-                return self.async_create_entry(data={})
+            if not errors:
+                try:
+                    snapshot = await coordinator.client.async_set_intercom(**changes)
+                except DashboardAssistantRejectedError as err:
+                    errors["base"] = "intercom_rejected"
+                    placeholders["reason"] = err.reason
+                except DashboardAssistantError:
+                    errors["base"] = "cannot_connect"
+                else:
+                    coordinator.apply_snapshot(snapshot)
+                    return self.async_create_entry(data={})
 
         camera_fields = {}
+        if "quick_dial" in intercom:
+            shown = (
+                user_input[CONF_INTERCOM_QUICK_DIAL]
+                if user_input is not None and CONF_INTERCOM_QUICK_DIAL in user_input
+                else format_quick_dial(intercom["quick_dial"])
+            )
+            camera_fields[vol.Optional(CONF_INTERCOM_QUICK_DIAL, default=shown)] = (
+                TextSelector(TextSelectorConfig(multiline=True))
+            )
         if "camera_set" in intercom:
             camera_fields[vol.Optional("camera", default="")] = TextSelector(
                 TextSelectorConfig(type=TextSelectorType.PASSWORD)
@@ -757,6 +782,29 @@ class DashboardAssistantOptionsFlow(OptionsFlow):
             errors=errors,
             description_placeholders=placeholders,
         )
+
+
+def parse_quick_dial(text: str) -> list[dict[str, str]]:
+    """The quick-dial lines, ``Name = number``, split on the last ``=``.
+
+    Blank lines are skipped. A line that is not ``Name = number`` raises
+    ``ValueError`` carrying its 1-based line number. What a name or a number
+    may contain is the device's to judge: it refuses the whole list.
+    """
+    entries = []
+    for line_number, line in enumerate(text.splitlines(), start=1):
+        if not line.strip():
+            continue
+        name, separator, number = line.rpartition("=")
+        name, number = name.strip(), number.strip()
+        if not separator or not name or not number:
+            raise ValueError(line_number)
+        entries.append({"name": name, "number": number})
+    return entries
+
+
+def format_quick_dial(entries: list[dict[str, str]]) -> str:
+    return "\n".join(f"{e['name']} = {e['number']}" for e in entries)
 
 
 # Where a license is bought; a placeholder, since hassfest refuses URLs in

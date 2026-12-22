@@ -91,6 +91,7 @@ CONF_INTERCOM_USERNAME = "username"
 CONF_INTERCOM_PASSWORD = "password"
 CONF_INTERCOM_DOOR_CODE = "door_code"
 CONF_INTERCOM_DOOR_STATION = "door_station"
+CONF_INTERCOM_QUICK_DIAL = "quick_dial"
 CONF_REMOVE_DOOR_CODE = "remove_door_code"
 
 # What the intercom's status can be (the OS repo's docs/adr/0023): off,

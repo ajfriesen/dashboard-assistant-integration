@@ -127,6 +127,7 @@
           "door_station": "Nummer der Türstation",
           "camera": "Türkamera (RTSP-URL)",
           "remove_camera": "Türkamera entfernen",
+          "quick_dial": "Kurzwahl",
           "door_code": "Türcode",
           "remove_door_code": "Türcode entfernen"
         },
@@ -137,6 +138,7 @@
           "door_station": "Die Nummer, von der deine Türstation anruft, wie der Registrar sie zeigt: in einer Fritz!Box die interne Nummer der Türstation. Ihre Anrufe klingeln als Tür; alle anderen sind Anrufe, die nie den Türcode bekommen. Nicht sicher? Klingel an der Tür: Das Ereignis „Anruf“ zeigt die Nummer, von der er kam. Leer öffnet kein Anruf die Tür.",
           "camera": "Optionaler lokaler RTSP-Stream über TCP, z. B. rtsp://kamera:8554/eingang. Leer lassen, um die bisherige Adresse zu behalten.",
           "remove_camera": "Bei einem Klingeln nur den Anruf anzeigen.",
+          "quick_dial": "Eine pro Zeile: Name = Nummer",
           "door_code": "Die Ziffern, für die die Türstation die Tür öffnet, gesendet während eines Gesprächs (0–9, *, #, A–D). Lass es leer, um den bisherigen zu behalten.",
           "remove_door_code": "Ohne Türcode tut „Tür öffnen“ nichts."
         }
@@ -153,6 +155,7 @@
       "license_server_unreachable": "Das Gerät hat den Lizenzserver nicht erreicht. Prüf seine Internetverbindung und versuch es noch einmal.",
       "immich_rejected": "Immich hat abgelehnt: {reason}",
       "immich_key_needed": "Gib den API-Schlüssel ein: Das Gerät behält einen nur für die Adresse, mit der es eingerichtet wurde.",
+      "quick_dial_invalid": "Zeile {line} ist nicht Name = Nummer",
       "intercom_rejected": "Das Gerät hat diese Einstellungen abgelehnt: {reason}"
     },
     "abort": {

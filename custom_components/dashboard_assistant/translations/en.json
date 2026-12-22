@@ -127,6 +127,7 @@
           "door_station": "Door station number",
           "camera": "Door camera (RTSP URL)",
           "remove_camera": "Remove door camera",
+          "quick_dial": "Quick dial",
           "door_code": "Door code",
           "remove_door_code": "Remove the door code"
         },
@@ -137,6 +138,7 @@
           "door_station": "The number your door station calls from, as the registrar shows it: on a Fritz!Box, the door station's internal number. Its calls ring as the door; everyone else's are calls, which never get the door code. Not sure? Ring at the door: the Call event shows the number it came from. Empty, no call opens the door.",
           "camera": "Optional local RTSP stream over TCP, e.g. rtsp://camera:8554/front. Leave blank to keep the current address.",
           "remove_camera": "Keep door calls audio only.",
+          "quick_dial": "One per line: Name = number",
           "door_code": "The digits the door station opens the door for, sent during a call (0–9, *, #, A–D). Leave it empty to keep the one the device has.",
           "remove_door_code": "Without a door code, Open door does nothing."
         }
@@ -153,6 +155,7 @@
       "license_server_unreachable": "The device could not reach the license server. Check its internet connection and try again.",
       "immich_rejected": "Immich refused: {reason}",
       "immich_key_needed": "Enter the API key: the device keeps one only for the address it was set up with.",
+      "quick_dial_invalid": "Line {line} is not Name = number",
       "intercom_rejected": "The device refused these settings: {reason}"
     },
     "abort": {

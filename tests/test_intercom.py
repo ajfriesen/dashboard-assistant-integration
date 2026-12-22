@@ -609,3 +609,96 @@ async def test_door_camera(hass, aioclient_mock, device_info, device_state, remo
     assert _writes(aioclient_mock, "/intercom")[-1]["camera"] == (
         "" if remove else camera
     )
+
+
+# --- quick dial ---------------------------------------------------------------
+
+_BASE_FORM = {"registrar": "fritz.box", "username": "dashboard", "door_station": "11"}
+
+
+def _field(result: dict[str, Any], name: str) -> Any:
+    return next((k for k in result["data_schema"].schema if k == name), None)
+
+
+@pytest.mark.parametrize("has_it", [False, True])
+async def test_quick_dial_field_only_when_the_device_has_it(
+    hass, aioclient_mock, device_info, device_state, has_it
+):
+    state = with_intercom(device_state, **({"quick_dial": []} if has_it else {}))
+    entry = await _setup(hass, aioclient_mock, device_info, state)
+    assert (_field(await _open(hass, entry), "quick_dial") is not None) is has_it
+
+
+async def test_quick_dial_is_shown_one_per_line(
+    hass, aioclient_mock, device_info, device_state
+):
+    state = with_intercom(
+        device_state,
+        quick_dial=[
+            {"name": "Kitchen", "number": "21"},
+            {"name": "Garage", "number": "22"},
+        ],
+    )
+    entry = await _setup(hass, aioclient_mock, device_info, state)
+    result = await _open(hass, entry)
+    assert _field(result, "quick_dial").default() == "Kitchen = 21\nGarage = 22"
+
+
+async def test_quick_dial_is_sent_as_a_list(
+    hass, aioclient_mock, device_info, device_state
+):
+    state = with_intercom(device_state, quick_dial=[])
+    entry = await _setup(hass, aioclient_mock, device_info, state)
+    _answers(aioclient_mock, "/intercom", state)
+    result = await _open(hass, entry)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {**_BASE_FORM, "quick_dial": "Kitchen = 21\n\n  Garage=+4930 \n"},
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert _writes(aioclient_mock, "/intercom")[-1]["quick_dial"] == [
+        {"name": "Kitchen", "number": "21"},
+        {"name": "Garage", "number": "+4930"},
+    ]
+
+
+async def test_quick_dial_bad_line(hass, aioclient_mock, device_info, device_state):
+    state = with_intercom(device_state, quick_dial=[])
+    entry = await _setup(hass, aioclient_mock, device_info, state)
+    _answers(aioclient_mock, "/intercom", state)
+    result = await _open(hass, entry)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {**_BASE_FORM, "quick_dial": "Kitchen = 21\nKitchen 21"}
+    )
+    assert result["step_id"] == "intercom"
+    assert result["errors"] == {"quick_dial": "quick_dial_invalid"}
+    assert result["description_placeholders"]["line"] == "2"
+    assert _writes(aioclient_mock, "/intercom") == []
+
+
+async def test_quick_dial_unchanged_is_not_sent(
+    hass, aioclient_mock, device_info, device_state
+):
+    state = with_intercom(
+        device_state, quick_dial=[{"name": "Kitchen", "number": "21"}]
+    )
+    entry = await _setup(hass, aioclient_mock, device_info, state)
+    _answers(aioclient_mock, "/intercom", state)
+    result = await _open(hass, entry)
+    await hass.config_entries.options.async_configure(
+        result["flow_id"], {**_BASE_FORM, "quick_dial": "Kitchen=21"}
+    )
+    assert "quick_dial" not in _writes(aioclient_mock, "/intercom")[-1]
+
+
+async def test_quick_dial_cleared(hass, aioclient_mock, device_info, device_state):
+    state = with_intercom(
+        device_state, quick_dial=[{"name": "Kitchen", "number": "21"}]
+    )
+    entry = await _setup(hass, aioclient_mock, device_info, state)
+    _answers(aioclient_mock, "/intercom", state)
+    result = await _open(hass, entry)
+    await hass.config_entries.options.async_configure(
+        result["flow_id"], {**_BASE_FORM, "quick_dial": ""}
+    )
+    assert _writes(aioclient_mock, "/intercom")[-1]["quick_dial"] == []
