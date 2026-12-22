@@ -17,6 +17,7 @@ import json
 from typing import Any
 
 import pytest
+import voluptuous as vol
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
@@ -641,7 +642,11 @@ async def test_quick_dial_is_shown_one_per_line(
     )
     entry = await _setup(hass, aioclient_mock, device_info, state)
     result = await _open(hass, entry)
-    assert _field(result, "quick_dial").default() == "Kitchen = 21\nGarage = 22"
+    # A suggested value, not a default: the form leaves an emptied optional
+    # field out, and a default would then bring the list back.
+    field = _field(result, "quick_dial")
+    assert field.description == {"suggested_value": "Kitchen = 21\nGarage = 22"}
+    assert field.default is vol.UNDEFINED
 
 
 async def test_quick_dial_is_sent_as_a_list(
@@ -702,3 +707,25 @@ async def test_quick_dial_cleared(hass, aioclient_mock, device_info, device_stat
         result["flow_id"], {**_BASE_FORM, "quick_dial": ""}
     )
     assert _writes(aioclient_mock, "/intercom")[-1]["quick_dial"] == []
+
+
+# Home Assistant's form leaves an emptied optional text field out of what it
+# submits, so a missing quick_dial is an emptied one.
+@pytest.mark.parametrize(
+    ("had", "sent"),
+    [([{"name": "Kitchen", "number": "21"}], []), ([], None)],
+)
+async def test_quick_dial_left_out_clears_it(
+    hass, aioclient_mock, device_info, device_state, had, sent
+):
+    state = with_intercom(device_state, quick_dial=had)
+    entry = await _setup(hass, aioclient_mock, device_info, state)
+    _answers(aioclient_mock, "/intercom", state)
+    result = await _open(hass, entry)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], dict(_BASE_FORM)
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    write = _writes(aioclient_mock, "/intercom")[-1]
+    assert write.get("quick_dial") == sent
+    assert ("quick_dial" in write) is (sent is not None)

@@ -738,13 +738,18 @@ class DashboardAssistantOptionsFlow(OptionsFlow):
         camera_fields = {}
         if "quick_dial" in intercom:
             shown = (
-                user_input[CONF_INTERCOM_QUICK_DIAL]
-                if user_input is not None and CONF_INTERCOM_QUICK_DIAL in user_input
+                user_input.get(CONF_INTERCOM_QUICK_DIAL, "")
+                if user_input is not None
                 else format_quick_dial(intercom["quick_dial"])
             )
-            camera_fields[vol.Optional(CONF_INTERCOM_QUICK_DIAL, default=shown)] = (
-                TextSelector(TextSelectorConfig(multiline=True))
-            )
+            # Suggested, not a default: the form leaves an emptied optional
+            # field out, a default would bring the list back, and a missing
+            # one clears it above.
+            camera_fields[
+                vol.Optional(
+                    CONF_INTERCOM_QUICK_DIAL, description={"suggested_value": shown}
+                )
+            ] = TextSelector(TextSelectorConfig(multiline=True))
         if "camera_set" in intercom:
             camera_fields[vol.Optional("camera", default="")] = TextSelector(
                 TextSelectorConfig(type=TextSelectorType.PASSWORD)
