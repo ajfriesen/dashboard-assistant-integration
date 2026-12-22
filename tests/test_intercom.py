@@ -22,6 +22,10 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 
+from custom_components.dashboard_assistant.diagnostics import (
+    async_get_config_entry_diagnostics,
+)
+
 from .conftest import BASE, setup_device
 from .test_license import LICENSED, with_license
 from .test_options_flow import _setup
@@ -729,3 +733,15 @@ async def test_quick_dial_left_out_clears_it(
     write = _writes(aioclient_mock, "/intercom")[-1]
     assert write.get("quick_dial") == sent
     assert ("quick_dial" in write) is (sent is not None)
+
+
+async def test_diagnostics_leave_the_quick_dial_list_out(
+    hass, aioclient_mock, device_info, device_state
+):
+    # Names and numbers of a household: diagnostics get pasted into issues.
+    state = with_intercom(
+        device_state, quick_dial=[{"name": "Kitchen", "number": "21"}]
+    )
+    entry = await setup_device(hass, aioclient_mock, device_info, state)
+    diag = await async_get_config_entry_diagnostics(hass, entry)
+    assert diag["state"]["intercom"]["quick_dial"] == "**REDACTED**"

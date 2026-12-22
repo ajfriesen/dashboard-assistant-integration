@@ -10,8 +10,9 @@ from homeassistant.core import HomeAssistant
 
 from .coordinator import DashboardAssistantConfigEntry
 
-# "password" is the VNC session password in the state snapshot.
-TO_REDACT = {CONF_TOKEN, "serial", "mac", "password"}
+# "password" is the VNC session password in the state snapshot, "quick_dial"
+# the intercom's names and numbers of a household.
+TO_REDACT = {CONF_TOKEN, "serial", "mac", "password", "quick_dial"}
 
 
 async def async_get_config_entry_diagnostics(
