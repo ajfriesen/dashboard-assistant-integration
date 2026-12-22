@@ -41,7 +41,12 @@
               # The voice assistant's satellite speaks Wyoming (manifest.json);
               # Home Assistant only installs it for its own Wyoming integration.
               hassPython.wyoming
-            ])
+            ]
+            # The Bluetooth proxy registers a scanner with Home Assistant's
+            # Bluetooth integration (manifest.json dependencies), whose
+            # requirements Home Assistant installs only at runtime.
+            ++ (pkgs.home-assistant.getPackages "bluetooth") hassPython
+            ++ (pkgs.home-assistant.getPackages "usb") hassPython)
           )
         ];
 

@@ -1,4 +1,5 @@
-"""Dark-mode, button bar, Sendspin player, voice assistant, screen saver and VNC switches."""
+"""Dark-mode, button bar, Sendspin player, Bluetooth proxy, voice assistant,
+screen saver and VNC switches."""
 
 from __future__ import annotations
 
@@ -25,6 +26,8 @@ async def async_setup_entry(
     entities: list[SwitchEntity] = [DarkModeSwitch(coordinator)]
     if coordinator.info.get("has_sendspin") or coordinator.data.get("sendspin"):
         entities.append(SendspinSwitch(coordinator))
+    if coordinator.info.get("has_bluetooth_proxy") or "bluetooth" in coordinator.data:
+        entities.append(BluetoothProxySwitch(coordinator))
     if "voice" in coordinator.data:
         entities.append(VoiceSwitch(coordinator))
     # Older OS builds have no screen saver; create nothing rather than a dead switch.
@@ -113,6 +116,38 @@ class SendspinSwitch(DashboardAssistantEntity, SwitchEntity):
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         snapshot = await self.coordinator.client.async_set_sendspin(False)
+        await self._run_command(snapshot)
+
+
+class BluetoothProxySwitch(DashboardAssistantEntity, SwitchEntity):
+    """ON makes the device one more of Home Assistant's Bluetooth adapters
+    (bluetooth.py). Off on the device until it is turned on here."""
+
+    _attr_translation_key = "bluetooth_proxy"
+    _attr_icon = "mdi:bluetooth-connect"
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "bluetooth_proxy")
+
+    @property
+    def is_on(self) -> bool:
+        return bool((self.data.get("bluetooth") or {}).get("on"))
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """The adapter it scans with, so a device without one shows why it
+        hears nothing."""
+        proxy = self.data.get("bluetooth") or {}
+        if "adapter" not in proxy:
+            return None
+        return {"adapter": proxy.get("adapter") or None}
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        snapshot = await self.coordinator.client.async_set_bluetooth(True)
+        await self._run_command(snapshot)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        snapshot = await self.coordinator.client.async_set_bluetooth(False)
         await self._run_command(snapshot)
 
 
