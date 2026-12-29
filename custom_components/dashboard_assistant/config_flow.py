@@ -442,7 +442,7 @@ class DashboardAssistantOptionsFlow(OptionsFlow):
     async def async_step_license(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """The device's license key, for the supporter features (voice).
+        """The device's license key, for the supporter features.
 
         The device keeps the key and never reports it whole, so the field
         starts empty and an empty field changes nothing; removing the key is
@@ -510,7 +510,7 @@ def _license_summary(license: dict[str, Any]) -> str:
         return "none"
     summary = f"key ending in {license.get('key') or '?'}"
     valid_until = str(license.get("valid_until") or "")
-    if license.get("features") and valid_until:
+    if license.get("licensed") and valid_until:
         return f"{summary}, valid until {valid_until[:10]}"
     if license.get("last_error"):
         return f"{summary}, not valid: {license['last_error']}"

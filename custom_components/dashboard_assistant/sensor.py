@@ -207,12 +207,12 @@ TEMPERATURE_SENSOR = DashboardAssistantSensorDescription(
 
 
 def _license_state(s: dict[str, Any]) -> str:
-    """none: no key; active: the license server granted features; inactive: a
-    key the license server refused, or whose grant ran out."""
+    """none: no key; active: the device is licensed; inactive: a key the
+    license server refused, or whose grant ran out."""
     license = s["license"]
     if not license.get("key_set"):
         return "none"
-    return "active" if license.get("features") else "inactive"
+    return "active" if license.get("licensed") else "inactive"
 
 
 LICENSE_SENSOR = DashboardAssistantSensorDescription(
@@ -226,7 +226,7 @@ LICENSE_SENSOR = DashboardAssistantSensorDescription(
     # The snapshot's license section as it is: only the key's last characters.
     attr_fn=lambda s: {
         k: v
-        for k in ("key", "features", "valid_until", "checked_at", "last_error")
+        for k in ("key", "licensed", "valid_until", "checked_at", "last_error")
         if (v := s["license"].get(k)) not in (None, "")
     },
 )
