@@ -69,7 +69,7 @@ Once the device's OS supports it, **Configure** first asks what to change: **Pag
 
 ### 5. Enter a license key (optional)
 
-A [license](https://dashboardassistant.org/sponsor/) keeps Dashboard Assistant maintained and developed, and unlocks the supporter features, like the voice assistant. Paste the key from your purchase email under **Configure → License**. The device checks it with the license server right away; the **License** sensor shows whether it is active.
+A [license](https://dashboardassistant.org/sponsor/) keeps Dashboard Assistant maintained and developed, and unlocks the supporter features. Paste the key from your purchase email under **Configure → License**. The device checks it with the license server right away; the **License** sensor shows whether it is active.
 
 ## Author
 

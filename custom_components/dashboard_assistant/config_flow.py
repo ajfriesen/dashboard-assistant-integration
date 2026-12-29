@@ -442,7 +442,7 @@ class DashboardAssistantOptionsFlow(OptionsFlow):
     async def async_step_license(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """The device's license key, for the supporter features (voice).
+        """The device's license key, for the supporter features.
 
         The device keeps the key and never reports it whole, so the field
         starts empty and an empty field changes nothing; removing the key is

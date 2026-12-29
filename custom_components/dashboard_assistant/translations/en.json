@@ -65,7 +65,7 @@
       },
       "license": {
         "title": "License",
-        "description": "A license keeps Dashboard Assistant maintained and developed, and unlocks the supporter features on this device, like the voice assistant. Get one at {sponsor_url}; the key comes by email.\n\nThis device's license: {current}.",
+        "description": "A license keeps Dashboard Assistant maintained and developed, and unlocks the supporter features on this device. Get one at {sponsor_url}; the key comes by email.\n\nThis device's license: {current}.",
         "data": {
           "license_key": "License key",
           "remove_license": "Remove the license key from this device"
@@ -116,9 +116,6 @@
     },
     "charge_rejected": {
       "message": "The device refused this charge threshold. Charging has to start below where it stops, so set Charge stop first when raising both. ({reason})"
-    },
-    "voice_needs_license": {
-      "message": "The voice assistant needs a license for this device. Enter your license key under Settings → Devices & services → Dashboard Assistant → Configure → License."
     }
   },
   "entity": {

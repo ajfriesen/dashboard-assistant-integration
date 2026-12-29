@@ -65,7 +65,7 @@
       },
       "license": {
         "title": "Lizenz",
-        "description": "Eine Lizenz hält Dashboard Assistant gepflegt und in Entwicklung und schaltet auf diesem Gerät die Funktionen für Unterstützer frei, etwa den Sprachassistenten. Du bekommst sie unter {sponsor_url}; der Schlüssel kommt per E-Mail.\n\nLizenz dieses Geräts: {current}.",
+        "description": "Eine Lizenz hält Dashboard Assistant gepflegt und in Entwicklung und schaltet auf diesem Gerät die Funktionen für Unterstützer frei. Du bekommst sie unter {sponsor_url}; der Schlüssel kommt per E-Mail.\n\nLizenz dieses Geräts: {current}.",
         "data": {
           "license_key": "Lizenzschlüssel",
           "remove_license": "Lizenzschlüssel von diesem Gerät entfernen"
@@ -116,9 +116,6 @@
     },
     "charge_rejected": {
       "message": "Das Gerät hat diese Ladegrenze abgelehnt. Das Laden muss unterhalb der Grenze beginnen, an der es stoppt; setz also zuerst Ladestopp, wenn du beide anhebst. ({reason})"
-    },
-    "voice_needs_license": {
-      "message": "Der Sprachassistent braucht eine Lizenz für dieses Gerät. Gib deinen Lizenzschlüssel unter Einstellungen → Geräte & Dienste → Dashboard Assistant → Konfigurieren → Lizenz ein."
     }
   },
   "entity": {

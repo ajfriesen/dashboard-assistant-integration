@@ -1,4 +1,4 @@
-"""The license key: entered under Configure, shown as a sensor, needed for voice.
+"""The license key: entered under Configure and shown as a sensor.
 
 The device keeps the key and checks it with the license server before it
 answers (the OS repo's docs/adr/0021), so the form sends what the user typed
@@ -11,16 +11,15 @@ neither the menu entry nor the sensor.
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from typing import Any
 
 import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
-from homeassistant.exceptions import ServiceValidationError
 
 from .conftest import BASE, setup_device
 from .test_options_flow import _setup
-from .test_voice import VOICE_SWITCH, with_voice
 
 LICENSE_SENSOR = "sensor.dashboard_assistant_d7bbb4_license"
 KEY = "N5MHD-GCHLA-FHETO-TFD8I-II8YZ"
@@ -281,21 +280,11 @@ async def test_an_older_device_has_no_license_sensor(
     assert hass.states.get(LICENSE_SENSOR) is None
 
 
-async def test_voice_without_a_license_says_where_to_enter_one(
-    hass: HomeAssistant,
-    aioclient_mock: Any,
-    device_info: dict[str, Any],
-    device_state: dict[str, Any],
-) -> None:
-    """The device would answer 403; the switch says what to do instead and
-    doesn't ask it."""
-    state = with_license(with_voice(device_state, licensed=False))
-    await setup_device(hass, aioclient_mock, {**device_info, "has_voice": True}, state)
-
-    with pytest.raises(ServiceValidationError) as err:
-        await hass.services.async_call(
-            "switch", "turn_on", {"entity_id": VOICE_SWITCH}, blocking=True
-        )
-
-    assert err.value.translation_key == "voice_needs_license"
-    assert not [c for c in aioclient_mock.mock_calls if str(c[1]).endswith("/voice")]
+def test_no_text_ties_voice_to_a_license() -> None:
+    """Neither an error of its own nor the license form's description."""
+    base = Path(__file__).parent.parent / "custom_components/dashboard_assistant"
+    for name in ("strings.json", "translations/en.json", "translations/de.json"):
+        texts = json.loads((base / name).read_text())
+        assert "voice_needs_license" not in texts["exceptions"], name
+        about = texts["options"]["step"]["license"]["description"].lower()
+        assert "voice" not in about and "sprach" not in about, name
